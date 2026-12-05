@@ -70,7 +70,7 @@ function hrefs(lang, depth) {
     admin: base + "admin.html",
     other: lang === "ar" ? base + "en/index.html" : base + "../index.html",
     enHome: base + "en/index.html",
-    css: base + "assets/css/style.css?v=7",
+    css: base + "assets/css/style.css?v=8",
     js: base + "assets/js/",
     img: base + "assets/img/"
   };
@@ -191,13 +191,13 @@ ${demoBar(lang)}
 ${header(t, h, lang, "")}
 ${body}
 ${footer(t, h, lang)}
-<script src="${h.js}site-config.js?v=7"></script>
-<script src="${h.js}store.js?v=7"></script>
-<script src="${h.js}main.js?v=7"></script>
-<script src="${h.js}pwa.js?v=7"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=7"></script>` : ""}
-${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=7"></script>` : ""}
-${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=7"></script>` : ""}
+<script src="${h.js}site-config.js?v=8"></script>
+<script src="${h.js}store.js?v=8"></script>
+<script src="${h.js}main.js?v=8"></script>
+<script src="${h.js}pwa.js?v=8"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=8"></script>` : ""}
+${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=8"></script>` : ""}
+${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=8"></script>` : ""}
 </body>
 </html>`;
 }
@@ -581,6 +581,7 @@ function adminPage() {
 
     <nav class="tabs" role="tablist">
       <button class="tab is-active" data-tab="bookings" role="tab">الحجوزات</button>
+      <button class="tab" data-tab="report" role="tab">التقرير الشهري</button>
       <button class="tab" data-tab="services" role="tab">الخدمات</button>
       <button class="tab" data-tab="doctors" role="tab">الأطباء</button>
       <button class="tab" data-tab="reviews" role="tab">التقييمات</button>
@@ -597,6 +598,19 @@ function adminPage() {
         </div>
       </div>
       <div id="bookingsList" class="bookings"></div>
+    </section>
+
+    <section class="tab-panel" data-panel="report">
+      <div class="panel-head">
+        <h2>التقرير الشهري</h2>
+        <div class="panel-tools">
+          <select id="reportMonth" aria-label="الشهر"></select>
+          <button class="btn btn-ghost btn-sm" id="reportPrint">طباعة / PDF</button>
+          <button class="btn btn-soft btn-sm" id="reportShare">مشاركة</button>
+        </div>
+      </div>
+      <p class="admin-note">ملخص الشهر اللي تختاره: عدد الحجوزات، الخدمات الأكثر طلباً، وأكثر الأيام والأوقات ازدحاماً. اطبعه أو احفظه PDF وابعته للدكتور في آخر الشهر.</p>
+      <div id="reportBody" class="report"></div>
     </section>
 
     <section class="tab-panel" data-panel="services">
@@ -646,10 +660,10 @@ function adminPage() {
     body,
     bodyClass: "admin-body",
     extraHead: `<meta name="robots" content="noindex" />`
-  }).replace(`<script src="${h.js}main.js?v=7"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=7"></script>` : ""}`, `<script src="${h.js}main.js?v=7"></script>
-<script src="${h.js}pwa.js?v=7"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=7"></script>` : ""}\n<script src="${h.js}admin.js?v=7"></script>`);
+  }).replace(`<script src="${h.js}main.js?v=8"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=8"></script>` : ""}`, `<script src="${h.js}main.js?v=8"></script>
+<script src="${h.js}pwa.js?v=8"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=8"></script>` : ""}\n<script src="${h.js}admin.js?v=8"></script>`);
 }
 
 /* ---------- التشغيل ---------- */
@@ -701,7 +715,7 @@ write("manifest.webmanifest", JSON.stringify({
 }, null, 2));
 
 write("sw.js", `/* service worker — قالب العيادة */
-const CACHE = "clinic-v7";
+const CACHE = "clinic-v8";
 const CORE = ["./", "index.html", "manifest.webmanifest", "assets/css/style.css", "assets/js/site-config.js", "assets/js/main.js", "assets/img/favicon.svg"];
 
 self.addEventListener("install", (e) => {
