@@ -1,8 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://laabora.github.io/clinic/</loc>
-    <lastmod>2026-12-05</lastmod>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://laabora.github.io/clinic/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/articles/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/articles/</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/admin.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/services/implants.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/services/veneers.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/services/orthodontics.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/services/whitening.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/services/root-canal.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/services/cleaning.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/services/implants.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/services/veneers.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/services/orthodontics.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/services/whitening.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/services/root-canal.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/services/cleaning.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/articles/implant-guide.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/articles/whitening-myths.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/articles/braces-care.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/articles/implant-guide.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/articles/whitening-myths.html</loc><lastmod>2026-12-05</lastmod></url>
+  <url><loc>https://laabora.github.io/clinic/en/articles/braces-care.html</loc><lastmod>2026-12-05</lastmod></url>
 </urlset>
