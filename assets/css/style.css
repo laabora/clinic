@@ -5,16 +5,16 @@
 
 :root{
   /* ألوان السكين الأساسي (عيادة أسنان) */
-  --bg:#F7F5F0;
+  --bg:#F5F9FD;
   --surface:#FFFFFF;
-  --surface-2:#F1EFE9;
-  --ink:#0C2422;
-  --muted:#5A6B68;
-  --line:#E3E0D8;
-  --brand:#0F6E68;
-  --brand-2:#0A544F;
-  --brand-soft:#E2F1EE;
-  --accent:#D8A24A;
+  --surface-2:#EAF3FB;
+  --ink:#0B2239;
+  --muted:#5A7186;
+  --line:#DCE7F1;
+  --brand:#0E4C92;
+  --brand-2:#0A3A70;
+  --brand-soft:#E4EFFA;
+  --accent:#17B3A3;
   --wa:#1FA855;
   --wa-2:#178C46;
   --star:#E8B23A;
@@ -168,7 +168,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--brand);display:block}
 
 .hero h1{font-size:clamp(30px,8vw,52px);font-weight:700;letter-spacing:-1px;line-height:1.25}
-.hero h1 .hl{color:var(--brand)}
+.hero h1 .hl{color:var(--accent)}
 
 .lead{color:var(--muted);font-size:clamp(15.5px,4vw,17.5px);margin-top:16px;max-width:52ch}
 
