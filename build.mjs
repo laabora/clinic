@@ -51,6 +51,9 @@ const waIco = (cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidde
 // نسخ التخصصات اللي مش عندها صور حقيقية: بنعرض لوحة أيقونة بدل صورة عيادة أسنان
 const PHOTOS = site.photos !== false;
 const HERO_ICON = site.heroIcon || "heart";
+const HERO_SRC = site.heroImg !== undefined ? site.heroImg : (PHOTOS ? "clinic-hero.jpg" : "");
+const TOOLS_SRC = site.toolsImg !== undefined ? site.toolsImg : (PHOTOS ? "clinic-tools.jpg" : "");
+const SIDE_SRC = site.sideImg !== undefined ? site.sideImg : HERO_SRC;
 const artPanel = (cls = "") => `<div class="hero-frame hero-frame-icon ${cls}">${ico(HERO_ICON, "hero-ico")}</div>`;
 
 /* ---------- مسارات ---------- */
@@ -174,6 +177,9 @@ ${site.demo ? '<meta name="robots" content="noindex" />' : ""}
 <meta property="og:url" content="${ORIGIN}${canonical}" />
 <link rel="alternate" hreflang="${lang === "ar" ? "en" : "ar"}" href="${ORIGIN}${lang === "ar" ? "en/" + canonical.replace(/^en\//, "") : canonical.replace(/^en\//, "")}" />
 <link rel="icon" href="${h.base}assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="manifest" href="${h.base}manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="${esc(site.brand[lang].name)}" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -188,6 +194,7 @@ ${footer(t, h, lang)}
 <script src="${h.js}site-config.js?v=7"></script>
 <script src="${h.js}store.js?v=7"></script>
 <script src="${h.js}main.js?v=7"></script>
+<script src="${h.js}pwa.js?v=7"></script>
 ${site.demo ? `<script src="${h.js}demo-guard.js?v=7"></script>` : ""}
 ${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=7"></script>` : ""}
 ${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=7"></script>` : ""}
@@ -272,7 +279,7 @@ function home(lang, depth) {
       <ul class="hero-points">${H.points.map((p) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7" /></svg>${esc(p)}</li>`).join("")}</ul>
     </div>
     <div class="hero-visual">
-      ${PHOTOS ? `<div class="hero-frame"><img src="${h.img}clinic-hero.jpg" alt="${esc(L ? "غرفة علاج داخل العيادة" : "Treatment room at the clinic")}" width="1200" height="900" fetchpriority="high" /></div>` : artPanel()}
+      ${HERO_SRC ? `<div class="hero-frame"><img src="${h.img}${HERO_SRC}" alt="${esc(L ? "من داخل المكان" : "Inside the place")}" width="1200" height="900" fetchpriority="high" /></div>` : artPanel()}
       <div class="float-card float-rating"><div class="stars" aria-label="4.9">★★★★★</div><strong>4.9 ${L ? "من 5" : "of 5"}</strong><small>${L ? "تقييم تجريبي (نموذج)" : "sample rating"}</small></div>
       <div class="float-card float-open"><span class="live-dot"></span><div><strong data-open-state>${L ? "مفتوح دلوقتي" : "Open now"}</strong><small data-open-note>${L ? "لحد 9 بالليل" : "until 9 pm"}</small></div></div>
     </div>
@@ -293,7 +300,7 @@ function home(lang, depth) {
 
 <section class="section section-alt" id="why">
   <div class="wrap why-grid">
-    <div class="why-visual">${PHOTOS ? `<img src="${h.img}clinic-tools.jpg" alt="${esc(L ? "أدوات معقمة" : "Sterilised instruments")}" width="1200" height="800" loading="lazy" />` : ico(HERO_ICON, "hero-ico")}</div>
+    <div class="why-visual${TOOLS_SRC ? "" : " hero-frame-icon"}">${TOOLS_SRC ? `<img src="${h.img}${TOOLS_SRC}" alt="${esc(L ? "من داخل المكان" : "Inside the place")}" width="1200" height="800" loading="lazy" />` : ico(HERO_ICON, "hero-ico")}</div>
     <div class="why-copy">
       <p class="eyebrow"><span class="dot"></span> ${esc(W.eyebrow)}</p>
       <h2>${esc(W.h2)}</h2>
@@ -383,7 +390,7 @@ ${bookingBlock(t, lang, "")}
     "@context": "https://schema.org",
     "@type": "Dentist",
     name: site.brand[lang].name,
-    image: ORIGIN + (PHOTOS ? "assets/img/clinic-hero.jpg" : "assets/img/favicon.svg"),
+    image: ORIGIN + (HERO_SRC ? "assets/img/" + HERO_SRC : "assets/img/favicon.svg"),
     telephone: site.phone,
     url: ORIGIN + canon,
     priceRange: "EGP",
@@ -430,7 +437,7 @@ function servicePage(lang, depth, s) {
       <ol class="steps">${c.steps.map(([title, text], i) => `<li><span class="why-num">0${i + 1}</span><div><h3>${esc(title)}</h3><p>${esc(text)}</p></div></li>`).join("")}</ol>
     </div>
     <aside class="side-card">
-      ${PHOTOS ? `<img src="${h.img}clinic-hero.jpg" alt="" width="1200" height="900" loading="lazy" />` : ""}
+      ${SIDE_SRC ? `<img src="${h.img}${SIDE_SRC}" alt="" width="1200" height="900" loading="lazy" />` : ""}
       <div class="side-body">
         <h3>${esc(site.brand[lang].name)}</h3>
         <p>${esc(site.address[lang])}</p>
@@ -641,6 +648,7 @@ function adminPage() {
     extraHead: `<meta name="robots" content="noindex" />`
   }).replace(`<script src="${h.js}main.js?v=7"></script>
 ${site.demo ? `<script src="${h.js}demo-guard.js?v=7"></script>` : ""}`, `<script src="${h.js}main.js?v=7"></script>
+<script src="${h.js}pwa.js?v=7"></script>
 ${site.demo ? `<script src="${h.js}demo-guard.js?v=7"></script>` : ""}\n<script src="${h.js}admin.js?v=7"></script>`);
 }
 
@@ -672,6 +680,51 @@ window.CLINIC = ${JSON.stringify({
   slotMinutes: site.slotMinutes,
   supabase: site.supabase
 }, null, 2)};
+`);
+
+/* PWA: manifest + service worker */
+write("manifest.webmanifest", JSON.stringify({
+  name: site.brand.ar.name + " — " + site.brand.ar.tagline,
+  short_name: site.brand.ar.name,
+  description: (site.seo ? site.seo.desc.ar : site.brand.ar.tagline),
+  lang: "ar",
+  dir: "rtl",
+  start_url: "./",
+  scope: "./",
+  display: "standalone",
+  background_color: "#F5F9FD",
+  theme_color: "#0E4C92",
+  icons: [
+    { src: "assets/img/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+    { src: "assets/img/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
+  ]
+}, null, 2));
+
+write("sw.js", `/* service worker — قالب العيادة */
+const CACHE = "clinic-v7";
+const CORE = ["./", "index.html", "manifest.webmanifest", "assets/css/style.css", "assets/js/site-config.js", "assets/js/main.js", "assets/img/favicon.svg"];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+});
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  if (req.mode === "navigate") {
+    e.respondWith(fetch(req).catch(() => caches.match(req).then((r) => r || caches.match("index.html"))));
+    return;
+  }
+  e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
+    const copy = res.clone();
+    caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+    return res;
+  })));
+});
 `);
 
 /* sitemap */
