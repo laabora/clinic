@@ -198,6 +198,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .float-open{inset-block-start:16px;inset-inline-end:16px;flex-direction:row;align-items:center;gap:9px}
 .stars{color:var(--star);font-size:12px;letter-spacing:2px;line-height:1}
 .live-dot{width:9px;height:9px;border-radius:50%;background:#22B573;box-shadow:0 0 0 4px rgba(34,181,115,.18);flex:none}
+.float-open.is-closed .live-dot{background:#E0654F;box-shadow:0 0 0 4px rgba(224,101,79,.16)}
 
 .stats{
   display:grid;grid-template-columns:repeat(2,1fr);gap:1px;
