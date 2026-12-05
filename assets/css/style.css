@@ -639,3 +639,34 @@ a.service{display:block;color:inherit}
 .hero-frame-icon,.why-visual.hero-frame-icon{display:grid;place-items:center;background:linear-gradient(160deg,#EAF3FF 0%,#F5F9FD 55%,#E6F7F4 100%);border:1px solid #dbe7f5;min-height:360px;border-radius:22px}
 .hero-ico{width:132px;height:132px;fill:none;stroke:#0E4C92;stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
 .why-visual .hero-ico{width:104px;height:104px;stroke:#17B3A3}
+
+/* ---------- التقرير الشهري ---------- */
+.report { margin-top: 14px; }
+.rep-card { background: #fff; border: 1px solid rgba(14, 76, 146, .14); border-radius: 16px; padding: 20px; }
+.rep-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1px solid #e6eef8; padding-bottom: 14px; }
+.rep-head strong { display: block; font-size: 18px; color: #0E4C92; }
+.rep-period { display: block; font-size: 13px; color: #64748b; margin-top: 4px; }
+.rep-badge { font-size: 12px; padding: 5px 10px; border-radius: 999px; background: #e8f7f5; color: #0f8d81; white-space: nowrap; }
+.rep-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 16px 0; }
+.rep-stats .rs { background: #f4f9ff; border-radius: 12px; padding: 12px 10px; text-align: center; }
+.rep-stats b { display: block; font-size: 22px; color: #0E4C92; line-height: 1.2; }
+.rep-stats span { font-size: 12px; color: #5b6b80; }
+.rep-block { margin-top: 18px; }
+.rep-block h3 { font-size: 14px; color: #0E4C92; margin: 0 0 8px; }
+.rep-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 13px; }
+.rep-bar-label { flex: 0 0 42%; color: #334155; }
+.rep-bar-track { flex: 1; height: 8px; background: #eef4fb; border-radius: 999px; overflow: hidden; }
+.rep-bar-track i { display: block; height: 100%; background: linear-gradient(90deg, #17B3A3, #0E4C92); border-radius: 999px; }
+.rep-bar-n { flex: 0 0 26px; text-align: left; color: #0E4C92; }
+.rep-foot { margin: 18px 0 0; font-size: 11px; color: #8a97a8; }
+@media (max-width: 640px) {
+  .rep-stats { grid-template-columns: repeat(2, 1fr); }
+  .rep-bar-label { flex: 0 0 46%; }
+}
+@media print {
+  body.print-report .site-header, body.print-report .site-footer, body.print-report .admin-head,
+  body.print-report .tabs, body.print-report .admin-note, body.print-report .panel-tools { display: none !important; }
+  body.print-report .tab-panel { display: none !important; }
+  body.print-report .tab-panel[data-panel="report"] { display: block !important; }
+  body.print-report .rep-card { border: 0; padding: 0; }
+}
