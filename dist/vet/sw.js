@@ -1,5 +1,5 @@
 /* service worker — قالب العيادة */
-const CACHE = "clinic-v7";
+const CACHE = "clinic-v8";
 const CORE = ["./", "index.html", "manifest.webmanifest", "assets/css/style.css", "assets/js/site-config.js", "assets/js/main.js", "assets/img/favicon.svg"];
 
 self.addEventListener("install", (e) => {
