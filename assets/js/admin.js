@@ -217,6 +217,56 @@
     });
   }
 
+  /* ---------- تقييمات المرضى ---------- */
+  function initReviews() {
+    var box = document.getElementById("reviewsList");
+    if (!box) return;
+    var list = (content.reviews || []).slice();
+
+    function render() {
+      if (!list.length) {
+        box.innerHTML = '<p class="empty">مفيش تقييمات مكتوبة. الموقع بيعرض الآراء التجريبية لحد ما تكتب تقييمات حقيقية.</p>';
+        return;
+      }
+      box.innerHTML = list.map(function (r, i) {
+        return '<div class="edit-card">' +
+          '<label><span>اسم المريض</span><input data-r="' + i + '" data-f="name" value="' + esc(r.name) + '" /></label>' +
+          '<label><span>التقييم</span><input data-r="' + i + '" data-f="text" value="' + esc(r.text) + '" /></label>' +
+          '<label><span>النجوم</span><select data-r="' + i + '" data-f="stars">' +
+            [5, 4, 3, 2, 1].map(function (n) {
+              return '<option value="' + n + '"' + (parseInt(r.stars, 10) === n ? " selected" : "") + '>' + n + ' \u2605</option>';
+            }).join("") +
+          '</select></label>' +
+          '<button class="btn btn-ghost btn-sm" data-rdel="' + i + '">حذف</button>' +
+          '</div>';
+      }).join("");
+      box.querySelectorAll("[data-r]").forEach(function (inp) {
+        inp.addEventListener("change", function () {
+          var i = +inp.dataset.r, f = inp.dataset.f;
+          list[i][f] = f === "stars" ? +inp.value : inp.value;
+          content.reviews = list;
+          saveContent().then(refreshDataView, function () {});
+        });
+      });
+      box.querySelectorAll("[data-rdel]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          list.splice(+b.dataset.rdel, 1);
+          content.reviews = list;
+          saveContent().then(refreshDataView, function () {});
+          render();
+        });
+      });
+    }
+    render();
+
+    var add = document.getElementById("addReview");
+    if (add) add.addEventListener("click", function () {
+      list.push({ name: "", text: "", stars: 5 });
+      content.reviews = list;
+      render();
+    });
+  }
+
   /* ---------- نسخ البيانات ---------- */
   var view = document.getElementById("dataView");
   function refreshDataView() {
@@ -270,9 +320,11 @@
     loadBookings();
     loadContent().then(function () {
       initContent();
+      initReviews();
       initDataTools();
     }, function () {
       initContent();
+      initReviews();
       initDataTools();
     });
   }
