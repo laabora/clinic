@@ -660,10 +660,8 @@ function adminPage() {
     body,
     bodyClass: "admin-body",
     extraHead: `<meta name="robots" content="noindex" />`
-  }).replace(`<script src="${h.js}main.js?v=8"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=8"></script>` : ""}`, `<script src="${h.js}main.js?v=8"></script>
-<script src="${h.js}pwa.js?v=8"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=8"></script>` : ""}\n<script src="${h.js}admin.js?v=8"></script>`);
+  }).replace(`<script src="${h.js}pwa.js?v=8"></script>`, `<script src="${h.js}pwa.js?v=8"></script>
+<script src="${h.js}admin.js?v=8"></script>`);
 }
 
 /* ---------- التشغيل ---------- */
