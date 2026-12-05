@@ -57,6 +57,7 @@
   var listEl = document.getElementById("bookingsList");
   var filterEl = document.getElementById("bookingFilter");
   var rows = [];
+  var renderReport = null;
 
   function fmtDate(d) {
     if (!d) return "";
@@ -124,7 +125,7 @@
 
   function loadBookings() {
     if (!store) return;
-    store.list().then(function (r) { rows = r || []; renderBookings(); },
+    store.list().then(function (r) { rows = r || []; renderBookings(); if (renderReport) renderReport(); },
       function (err) { errBox("مش قادرين نجيب الحجوزات: " + (err && err.message ? err.message : err)); });
   }
   if (filterEl) filterEl.addEventListener("change", renderBookings);
@@ -303,6 +304,135 @@
     });
   }
 
+
+  /* ---------- التقرير الشهري ---------- */
+  var AR_MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  var AR_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+
+  function monthKey(d) {
+    return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2);
+  }
+  function monthLabel(key) {
+    var parts = String(key).split("-");
+    var m = parseInt(parts[1], 10) - 1;
+    return (AR_MONTHS[m] || parts[1]) + " " + parts[0];
+  }
+  function tally(list, fn) {
+    var out = {};
+    list.forEach(function (x) { var k = fn(x); if (!k) return; out[k] = (out[k] || 0) + 1; });
+    return Object.keys(out).map(function (k) { return { key: k, n: out[k] }; })
+      .sort(function (a, b) { return b.n - a.n; });
+  }
+  function bars(items, labelFn, empty) {
+    if (!items.length) return '<p class="empty">' + empty + "</p>";
+    var max = items[0].n || 1;
+    return items.map(function (it) {
+      var pct = Math.max(6, Math.round((it.n / max) * 100));
+      return '<div class="rep-bar"><span class="rep-bar-label">' + esc(labelFn(it.key)) + "</span>" +
+        '<span class="rep-bar-track"><i style="width:' + pct + '%"></i></span>' +
+        '<b class="rep-bar-n">' + it.n + "</b></div>";
+    }).join("");
+  }
+
+  function initReport() {
+    var body = document.getElementById("reportBody");
+    var sel = document.getElementById("reportMonth");
+    var printBtn = document.getElementById("reportPrint");
+    var shareBtn = document.getElementById("reportShare");
+    if (!body || !sel) return;
+    var current = monthKey(new Date());
+    var month = current;
+
+    function months() {
+      var seen = {};
+      rows.forEach(function (r) { var k = String(r.date || "").slice(0, 7); if (k) seen[k] = 1; });
+      seen[current] = 1;
+      return Object.keys(seen).sort().reverse();
+    }
+
+    function dataFor(m) {
+      var all = rows.filter(function (r) { return String(r.date || "").slice(0, 7) === m; });
+      var live = all.filter(function (r) { return r.status !== "cancelled"; });
+      var phones = tally(live, function (r) { return String(r.phone || "").replace(/[^0-9]/g, ""); });
+      return {
+        all: all,
+        live: live,
+        done: live.filter(function (r) { return r.status === "done"; }).length,
+        fresh: live.filter(function (r) { return r.status !== "done"; }).length,
+        cancelled: all.length - live.length,
+        patients: phones.length,
+        repeat: phones.filter(function (p) { return p.n > 1; }).length,
+        services: tally(live, function (r) { return SERVICE_NAMES[r.service] || r.service || "غير محدد"; }),
+        days: tally(live, function (r) {
+          var d = new Date(r.date + "T00:00:00");
+          return isNaN(d) ? "" : AR_DAYS[d.getDay()];
+        }).sort(function (a, b) {
+          return b.n - a.n || AR_DAYS.indexOf(a.key) - AR_DAYS.indexOf(b.key);
+        }),
+        hours: tally(live, function (r) { return String(r.time || "").slice(0, 2); })
+          .sort(function (a, b) { return a.key.localeCompare(b.key); })
+      };
+    }
+
+    function render() {
+      var d = dataFor(month);
+      var clinic = (cfg && cfg.name) || "العيادة";
+      var head = '<div class="rep-head"><div><strong>' + esc(clinic) + "</strong>" +
+        '<span class="rep-period">تقرير شهر ' + monthLabel(month) + "</span></div>" +
+        '<span class="rep-badge">ملخص الحجوزات</span></div>';
+      var stats = '<div class="rep-stats">' +
+        '<div class="rs"><b>' + d.live.length + "</b><span>حجز الشهر</span></div>" +
+        '<div class="rs"><b>' + d.done + "</b><span>زيارة تمت</span></div>" +
+        '<div class="rs"><b>' + d.fresh + "</b><span>لسه جاي</span></div>" +
+        '<div class="rs"><b>' + d.patients + "</b><span>مريض مختلف</span></div>" +
+        '<div class="rs"><b>' + d.repeat + "</b><span>مريض متكرر</span></div>" +
+        "</div>";
+      var empty = "مفيش حجوزات في الشهر ده.";
+      var blocks =
+        '<div class="rep-block"><h3>الخدمات الأكثر طلباً</h3>' + bars(d.services, function (k) { return k; }, empty) + "</div>" +
+        '<div class="rep-block"><h3>أكثر الأيام ازدحاماً</h3>' + bars(d.days, function (k) { return k; }, empty) + "</div>" +
+        '<div class="rep-block"><h3>توزيع المواعيد على اليوم</h3>' + bars(d.hours, function (k) { return k + ":00"; }, empty) + "</div>";
+      var foot = '<p class="rep-foot">اتولد من لوحة إدارة ' + esc(clinic) + " — " + esc(fmtDate(new Date().toISOString().slice(0, 10))) + "</p>";
+      body.innerHTML = '<div class="rep-card">' + head + stats + blocks + foot + "</div>";
+    }
+
+    function fillMonths() {
+      var list = months();
+      sel.innerHTML = list.map(function (k) {
+        return '<option value="' + k + '"' + (k === month ? " selected" : "") + ">" + monthLabel(k) + "</option>";
+      }).join("");
+    }
+
+    function summaryText() {
+      var d = dataFor(month);
+      return "تقرير " + ((cfg && cfg.name) || "العيادة") + " — " + monthLabel(month) + "\n" +
+        "حجوزات: " + d.live.length + " | زيارات تمت: " + d.done + " | لسه جاي: " + d.fresh + " | ملغية: " + d.cancelled + "\n" +
+        "مرضى مختلفين: " + d.patients + " | متكررين: " + d.repeat + "\n" +
+        "أكثر خدمة: " + (d.services[0] ? d.services[0].key + " (" + d.services[0].n + ")" : "—") + "\n" +
+        "أكثر يوم: " + (d.days[0] ? d.days[0].key + " (" + d.days[0].n + ")" : "—");
+    }
+
+    sel.addEventListener("change", function () { month = sel.value; render(); });
+    if (printBtn) printBtn.addEventListener("click", function () {
+      document.body.classList.add("print-report");
+      window.print();
+      setTimeout(function () { document.body.classList.remove("print-report"); }, 800);
+    });
+    if (shareBtn) shareBtn.addEventListener("click", function () {
+      var text = summaryText();
+      if (navigator.share) {
+        navigator.share({ title: "تقرير " + monthLabel(month), text: text }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(function () { shareBtn.textContent = "اتنسخ ✓"; setTimeout(function () { shareBtn.textContent = "مشاركة"; }, 1600); });
+      } else {
+        alert(text);
+      }
+    });
+
+    renderReport = function () { fillMonths(); render(); };
+    renderReport();
+  }
+
   /* ---------- التشغيل ---------- */
   function boot() {
     if (loginBox) loginBox.hidden = true;
@@ -317,6 +447,7 @@
     }
 
     initTabs();
+    initReport();
     loadBookings();
     loadContent().then(function () {
       initContent();
