@@ -4,10 +4,14 @@
 // ============================================================
 import fs from "node:fs";
 import path from "node:path";
-import { site, ui, hero, why, services, doctors, reviews, faq, beforeAfter, articles } from "./data.mjs";
+// نسخة التخصص: node build.mjs  (أسنان، يكتب في الجذر)
+//               VARIANT=pharmacy node build.mjs  (يكتب في dist/pharmacy)
+const VARIANT = process.env.VARIANT || "";
+const dataMod = VARIANT ? await import(`./variants/${VARIANT}.mjs`) : await import("./data.mjs");
+const { site, ui, hero, why, services, doctors, reviews, faq, beforeAfter, articles } = dataMod;
 
-const ORIGIN = "https://laabora.github.io/clinic/";
-const OUT = ".";
+const ORIGIN = site.base || "https://laabora.github.io/clinic/";
+const OUT = VARIANT ? `dist/${VARIANT}` : ".";
 
 /* ---------- أدوات ---------- */
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -32,15 +36,26 @@ const ICONS = {
   heart: '<path d="M12 21s-7-4.6-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.4-7 10-7 10Z"/>',
   clean: '<path d="M4 7h16M4 12h10M4 17h7"/><circle cx="18" cy="16" r="3"/>',
   phone: '<path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.5.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.5.1.3 0 .7-.2 1l-2.2 2.3Z" fill="currentColor"/>',
-  pin: '<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>'
+  pin: '<path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>',
+  pill: '<rect x="3" y="9" width="18" height="6" rx="3" transform="rotate(-45 12 12)"/><path d="M9.5 6.5 6.5 9.5"/>',
+  flask: '<path d="M9 3h6M10 3v6l-4.6 8.4A2 2 0 0 0 7.2 21h9.6a2 2 0 0 0 1.8-3.6L14 9V3"/><path d="M7.5 15h9"/>',
+  scan: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 4v16"/>',
+  paw: '<circle cx="7" cy="9" r="2"/><circle cx="12" cy="7" r="2"/><circle cx="17" cy="9" r="2"/><path d="M12 12c-2.5 0-4.5 2-4.5 4.2 0 1.6 1.2 2.8 2.8 2.8.9 0 1.2-.4 1.7-.4s.8.4 1.7.4c1.6 0 2.8-1.2 2.8-2.8C16.5 14 14.5 12 12 12Z"/>',
+  drop: '<path d="M12 3s6 6.2 6 10.2A6 6 0 0 1 6 13.2C6 9.2 12 3 12 3Z"/>',
+  shield: '<path d="M12 3 5 6v6c0 4.2 3 7.4 7 9 4-1.6 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/>',
+  syringe: '<path d="M14 3l7 7M17 6l-9 9-3 1-1 3 3-1 1-3 9-9"/>'
 };
 const WA_PATH = '<path d="M17.5 14.4c-.3-.2-1.8-.9-2-.9-.3-.1-.5-.2-.7.1-.2.3-.8 1-.9 1.2-.2.2-.4.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.2-.2.2-.3.3-.5.1-.2.1-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3M12.1 21.8h-.1c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4c-1-1.6-1.5-3.4-1.5-5.2 0-5.4 4.4-9.9 9.9-9.9 2.6 0 5.1 1 7 2.9 1.9 1.9 2.9 4.4 2.9 7 0 5.5-4.4 9.9-9.9 9.9m8.4-18.3C18.4 1.3 15.4 0 12.1 0 5.5 0 .2 5.3.2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.7c1.7.9 3.7 1.4 5.7 1.4h.1c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.5-8.4" fill="currentColor"/>';
 const ico = (name, cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
 const waIco = (cls = "i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${WA_PATH}</svg>`;
+// نسخ التخصصات اللي مش عندها صور حقيقية: بنعرض لوحة أيقونة بدل صورة عيادة أسنان
+const PHOTOS = site.photos !== false;
+const HERO_ICON = site.heroIcon || "heart";
+const artPanel = (cls = "") => `<div class="hero-frame hero-frame-icon ${cls}">${ico(HERO_ICON, "hero-ico")}</div>`;
 
 /* ---------- مسارات ---------- */
 function hrefs(lang, depth) {
-  const base = depth === 0 ? "" : "../".repeat(depth);
+  const base = VARIANT ? "../".repeat(depth + 2) : (depth === 0 ? "" : "../".repeat(depth));
   const inLang = lang === "ar" ? "" : "en/";
   return {
     base,
@@ -52,7 +67,7 @@ function hrefs(lang, depth) {
     admin: base + "admin.html",
     other: lang === "ar" ? base + "en/index.html" : base + "../index.html",
     enHome: base + "en/index.html",
-    css: base + "assets/css/style.css?v=6",
+    css: base + "assets/css/style.css?v=7",
     js: base + "assets/js/",
     img: base + "assets/img/"
   };
@@ -96,7 +111,7 @@ function footer(t, h, lang) {
         <span class="brand-mark" aria-hidden="true">${ico("logo")}</span>
         <span class="brand-text"><strong>${esc(b.name)}</strong><small>${esc(b.tagline)}</small></span>
       </a>
-      <p class="footer-about">${L ? "عيادة أسنان متخصصة في التجميل والزراعة والتقويم، هدفها إن الزيارة تبقى سهلة ومريحة من أول تليفون لآخر متابعة." : "A dental clinic focused on cosmetic work, implants and orthodontics, built so a visit is easy from the first call to the last follow-up."}</p>
+      <p class="footer-about">${esc(site.about ? site.about[L ? "ar" : "en"] : (L ? "عيادة أسنان متخصصة في التجميل والزراعة والتقويم، هدفها إن الزيارة تبقى سهلة ومريحة من أول تليفون لآخر متابعة." : "A dental clinic focused on cosmetic work, implants and orthodontics, built so a visit is easy from the first call to the last follow-up."))}</p>
     </div>
     <div>
       <h4>${esc(t.quickLinks)}</h4>
@@ -155,7 +170,7 @@ ${site.demo ? '<meta name="robots" content="noindex" />' : ""}
 <meta property="og:locale" content="${lang === "ar" ? "ar_EG" : "en_US"}" />
 <meta property="og:title" content="${esc(title)}" />
 <meta property="og:description" content="${esc(desc)}" />
-<meta property="og:image" content="${ORIGIN}assets/img/clinic-hero.jpg" />
+<meta property="og:image" content="${ORIGIN}assets/img/${PHOTOS ? "clinic-hero.jpg" : "favicon.svg"}" />
 <meta property="og:url" content="${ORIGIN}${canonical}" />
 <link rel="alternate" hreflang="${lang === "ar" ? "en" : "ar"}" href="${ORIGIN}${lang === "ar" ? "en/" + canonical.replace(/^en\//, "") : canonical.replace(/^en\//, "")}" />
 <link rel="icon" href="${h.base}assets/img/favicon.svg" type="image/svg+xml" />
@@ -170,12 +185,12 @@ ${demoBar(lang)}
 ${header(t, h, lang, "")}
 ${body}
 ${footer(t, h, lang)}
-<script src="${h.js}site-config.js?v=6"></script>
-<script src="${h.js}store.js?v=6"></script>
-<script src="${h.js}main.js?v=6"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=6"></script>` : ""}
-${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=6"></script>` : ""}
-${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=6"></script>` : ""}
+<script src="${h.js}site-config.js?v=7"></script>
+<script src="${h.js}store.js?v=7"></script>
+<script src="${h.js}main.js?v=7"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=7"></script>` : ""}
+${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=7"></script>` : ""}
+${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=7"></script>` : ""}
 </body>
 </html>`;
 }
@@ -257,7 +272,7 @@ function home(lang, depth) {
       <ul class="hero-points">${H.points.map((p) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7" /></svg>${esc(p)}</li>`).join("")}</ul>
     </div>
     <div class="hero-visual">
-      <div class="hero-frame"><img src="${h.img}clinic-hero.jpg" alt="${esc(L ? "غرفة علاج داخل العيادة" : "Treatment room at the clinic")}" width="1200" height="900" fetchpriority="high" /></div>
+      ${PHOTOS ? `<div class="hero-frame"><img src="${h.img}clinic-hero.jpg" alt="${esc(L ? "غرفة علاج داخل العيادة" : "Treatment room at the clinic")}" width="1200" height="900" fetchpriority="high" /></div>` : artPanel()}
       <div class="float-card float-rating"><div class="stars" aria-label="4.9">★★★★★</div><strong>4.9 ${L ? "من 5" : "of 5"}</strong><small>${L ? "تقييم تجريبي (نموذج)" : "sample rating"}</small></div>
       <div class="float-card float-open"><span class="live-dot"></span><div><strong data-open-state>${L ? "مفتوح دلوقتي" : "Open now"}</strong><small data-open-note>${L ? "لحد 9 بالليل" : "until 9 pm"}</small></div></div>
     </div>
@@ -278,7 +293,7 @@ function home(lang, depth) {
 
 <section class="section section-alt" id="why">
   <div class="wrap why-grid">
-    <div class="why-visual"><img src="${h.img}clinic-tools.jpg" alt="${esc(L ? "أدوات معقمة" : "Sterilised instruments")}" width="1200" height="800" loading="lazy" /></div>
+    <div class="why-visual">${PHOTOS ? `<img src="${h.img}clinic-tools.jpg" alt="${esc(L ? "أدوات معقمة" : "Sterilised instruments")}" width="1200" height="800" loading="lazy" />` : ico(HERO_ICON, "hero-ico")}</div>
     <div class="why-copy">
       <p class="eyebrow"><span class="dot"></span> ${esc(W.eyebrow)}</p>
       <h2>${esc(W.h2)}</h2>
@@ -368,18 +383,18 @@ ${bookingBlock(t, lang, "")}
     "@context": "https://schema.org",
     "@type": "Dentist",
     name: site.brand[lang].name,
-    image: ORIGIN + "assets/img/clinic-hero.jpg",
+    image: ORIGIN + (PHOTOS ? "assets/img/clinic-hero.jpg" : "assets/img/favicon.svg"),
     telephone: site.phone,
     url: ORIGIN + canon,
     priceRange: "EGP",
     address: { "@type": "PostalAddress", streetAddress: site.address[lang], addressLocality: site.city[lang], addressCountry: "EG" },
-    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], opens: "10:00", closes: "21:00" }]
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], opens: site.hours.open, closes: site.hours.close }]
   };
 
   return page({
     lang, t, h,
-    title: L ? "عيادة سما للأسنان | تجميل وزراعة وتقويم الأسنان" : "Sama Dental | Cosmetic, implant and orthodontic care",
-    desc: L ? "عيادة سما للأسنان — تجميل وزراعة وتقويم الأسنان بأحدث الأجهزة، تعقيم كامل، وحجز مواعيد أونلاين. احجز على واتساب في دقيقة." : "Sama Dental — cosmetic dentistry, implants and orthodontics with modern equipment, full sterilisation and online booking. Book on WhatsApp in a minute.",
+    title: site.seo ? site.seo.title[L ? "ar" : "en"] : (L ? "عيادة سما للأسنان | تجميل وزراعة وتقويم الأسنان" : "Sama Dental | Cosmetic, implant and orthodontic care"),
+    desc: site.seo ? site.seo.desc[L ? "ar" : "en"] : (L ? "عيادة سما للأسنان — تجميل وزراعة وتقويم الأسنان بأحدث الأجهزة، تعقيم كامل، وحجز مواعيد أونلاين. احجز على واتساب في دقيقة." : "Sama Dental — cosmetic dentistry, implants and orthodontics with modern equipment, full sterilisation and online booking. Book on WhatsApp in a minute."),
     canonical: canon,
     extraHead: `<script type="application/ld+json">${JSON.stringify(schema)}</script>`,
     body
@@ -415,7 +430,7 @@ function servicePage(lang, depth, s) {
       <ol class="steps">${c.steps.map(([title, text], i) => `<li><span class="why-num">0${i + 1}</span><div><h3>${esc(title)}</h3><p>${esc(text)}</p></div></li>`).join("")}</ol>
     </div>
     <aside class="side-card">
-      <img src="${h.img}clinic-hero.jpg" alt="" width="1200" height="900" loading="lazy" />
+      ${PHOTOS ? `<img src="${h.img}clinic-hero.jpg" alt="" width="1200" height="900" loading="lazy" />` : ""}
       <div class="side-body">
         <h3>${esc(site.brand[lang].name)}</h3>
         <p>${esc(site.address[lang])}</p>
@@ -624,9 +639,9 @@ function adminPage() {
     body,
     bodyClass: "admin-body",
     extraHead: `<meta name="robots" content="noindex" />`
-  }).replace(`<script src="${h.js}main.js?v=6"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=6"></script>` : ""}`, `<script src="${h.js}main.js?v=6"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=6"></script>` : ""}\n<script src="${h.js}admin.js?v=6"></script>`);
+  }).replace(`<script src="${h.js}main.js?v=7"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=7"></script>` : ""}`, `<script src="${h.js}main.js?v=7"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=7"></script>` : ""}\n<script src="${h.js}admin.js?v=7"></script>`);
 }
 
 /* ---------- التشغيل ---------- */
