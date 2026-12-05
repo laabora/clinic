@@ -435,3 +435,190 @@ section[id]{scroll-margin-top:86px}
 @media (max-width:899px){
   body{padding-bottom:78px}
 }
+
+/* =========================================================
+   إضافات: النسخة التجريبية، الصفحات الداخلية، الحجز، اللوحة
+   ========================================================= */
+
+/* ---------- شريط النسخة التجريبية ---------- */
+.demo-bar{
+  background:#1C1A17;color:#F7F5F0;font-size:12.5px;line-height:1.6;
+  padding:8px 0;position:relative;z-index:60;
+}
+.demo-inner{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.demo-bar strong{color:#F2C46B;font-weight:600}
+.demo-bar span{color:rgba(255,255,255,.72)}
+.sample-tag{
+  display:inline-block;font-size:11.5px;font-weight:600;color:#8A6B22;
+  background:#FBF0D6;border:1px solid #EFDCA9;border-radius:999px;padding:2px 10px;margin:0 0 10px;
+}
+
+/* ---------- تبديل اللغة ---------- */
+.lang-switch{
+  font-size:13.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);
+  border-radius:999px;padding:8px 12px;white-space:nowrap;
+}
+.lang-switch:hover{color:var(--brand);border-color:var(--brand)}
+.nav a.is-active{color:var(--brand)}
+.hide-sm{display:none}
+@media (min-width:560px){.hide-sm{display:inline}}
+
+/* ---------- بطاقات الخدمات كروابط ---------- */
+a.service{display:block;color:inherit}
+.card-link{display:inline-block;margin-top:12px;font-size:13.5px;font-weight:600;color:var(--brand)}
+.cards-3{grid-template-columns:1fr}
+.article-card{
+  display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:22px;color:inherit;transition:transform .2s ease,box-shadow .2s ease;
+}
+.article-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-sm)}
+.article-card h3{font-size:17px}
+.article-card p{color:var(--muted);font-size:14.5px;margin-top:8px}
+
+/* ---------- صفحات داخلية ---------- */
+.page-hero{padding:32px 0 8px}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:14px}
+.crumbs a:hover{color:var(--brand)}
+.page-hero h1{font-size:clamp(26px,6.4vw,40px);font-weight:700;letter-spacing:-.8px}
+.page-hero .lead{margin-top:14px}
+.detail-grid{display:grid;gap:28px}
+.detail-grid h2{font-size:clamp(20px,4.6vw,26px);margin-bottom:14px}
+.detail-grid h2.mt{margin-top:32px}
+.check-list{display:grid;gap:10px}
+.check-list li{display:flex;gap:10px;font-size:15px;color:var(--ink)}
+.check-list svg{width:18px;height:18px;fill:none;stroke:var(--brand);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none;margin-top:4px}
+.steps{display:grid;gap:16px;padding:0;margin:0;list-style:none}
+.steps li{display:flex;gap:14px}
+.side-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;align-self:start}
+.side-card img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.side-body{padding:20px;display:grid;gap:10px}
+.side-body h3{font-size:16px}
+.side-body p{font-size:14px;color:var(--muted)}
+.side-body .btn{margin-top:2px}
+
+/* ---------- المقالات ---------- */
+.article{padding:32px 0 64px}
+.article-wrap{max-width:760px}
+.article h1{font-size:clamp(25px,5.8vw,38px);font-weight:700;letter-spacing:-.8px;line-height:1.35}
+.article-meta{color:var(--muted);font-size:13px;margin-top:10px}
+.article .lead{margin-top:16px}
+.article h2{font-size:clamp(19px,4.4vw,24px);margin:32px 0 10px}
+.article p{color:#22302E;font-size:16px;line-height:1.9;margin-top:10px}
+.article-cta{margin-top:40px;padding:24px;border-radius:var(--radius);background:var(--brand-soft);display:grid;gap:10px}
+.article-cta h2{margin:0;font-size:19px}
+.article-cta .btn{justify-self:start}
+.back{margin-top:28px;font-size:14px}
+.back a{color:var(--brand);font-weight:600}
+
+/* ---------- قبل وبعد ---------- */
+.ba-grid{display:grid;gap:16px}
+.ba-card{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.ba-pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+.ba-half{position:relative}
+.ba-half img{width:100%;aspect-ratio:1/1;object-fit:cover}
+.ba-half span{
+  position:absolute;inset-block-end:8px;inset-inline-start:8px;background:rgba(12,36,34,.72);color:#fff;
+  font-size:11.5px;padding:3px 9px;border-radius:999px;
+}
+.ba-card figcaption{padding:12px 16px;font-size:13.5px;color:var(--ink)}
+.muted{color:var(--muted)}
+
+/* ---------- الحجز: الأيام والأوقات ---------- */
+.slot-block{grid-column:1 / -1;display:grid;gap:10px}
+.field-label{font-size:13px;font-weight:600;color:var(--muted)}
+.day-strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.day-chip{
+  flex:none;min-width:58px;padding:8px 6px;border-radius:12px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;display:grid;gap:2px;justify-items:center;
+}
+.day-chip span{font-size:11.5px;color:var(--muted)}
+.day-chip strong{font-size:15px}
+.day-chip.is-selected{background:var(--brand);border-color:var(--brand);color:#fff}
+.day-chip.is-selected span{color:rgba(255,255,255,.8)}
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px}
+.slot{
+  padding:10px 6px;border-radius:10px;border:1px solid var(--line);background:var(--bg);
+  font:inherit;font-size:14px;color:var(--ink);cursor:pointer;direction:ltr;
+}
+.slot.is-selected{background:var(--brand);border-color:var(--brand);color:#fff}
+.slot.is-off{opacity:.38;cursor:not-allowed;text-decoration:line-through}
+.slot-msg{font-size:13px;color:#A24A32;margin:0}
+.row-2{display:grid;gap:14px}
+.booking-done{
+  grid-column:1 / -1;background:var(--brand-soft);border:1px solid var(--brand);border-radius:14px;
+  padding:18px;font-size:14.5px;color:var(--brand-2);
+}
+.mode-note{color:#8A6B22}
+
+/* ---------- لوحة الإدارة ---------- */
+.admin-body{background:var(--bg)}
+.admin{padding:28px 0 70px}
+.admin-head{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.admin-head h1{font-size:clamp(22px,5vw,30px)}
+.admin-head .sub{color:var(--muted);font-size:14px;margin-top:6px}
+.admin-actions{display:flex;gap:10px;align-items:center}
+.mode-pill{font-size:12px;font-weight:600;background:#FBF0D6;color:#8A6B22;border-radius:999px;padding:6px 12px}
+.mode-pill.is-live{background:#DFF3E6;color:#1B6B3A}
+.admin-note{font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 20px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
+.tab{
+  font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border-radius:999px;
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap;
+}
+.tab.is-active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tab-panel{display:none}
+.tab-panel.is-active{display:block}
+.panel-head{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:14px}
+.panel-head h2{font-size:19px}
+.panel-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.panel-tools select{font:inherit;font-size:13.5px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface)}
+.bookings{display:grid;gap:10px}
+.booking-row{
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+}
+.bk-main{display:grid;gap:2px;font-size:14px}
+.bk-main strong{font-size:15px}
+.bk-meta{color:var(--muted);font-size:13px}
+.bk-service{font-size:12.5px;color:var(--brand)}
+.bk-actions{display:flex;gap:8px;flex-wrap:wrap}
+.empty{color:var(--muted);font-size:14px;padding:18px 0}
+.edit-list{display:grid;gap:10px}
+.edit-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}
+.edit-card label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.edit-card input,.edit-card select{
+  font:inherit;font-size:14.5px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);
+}
+.edit-card .check{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink)}
+.edit-card .btn{justify-self:start}
+.file-btn{cursor:pointer}
+.json-view{
+  background:var(--ink);color:#CFE9E4;border-radius:14px;padding:16px;font-size:12px;line-height:1.6;
+  max-height:320px;overflow:auto;direction:ltr;text-align:left;
+}
+
+@media (min-width:640px){
+  .cards-3{grid-template-columns:repeat(2,1fr)}
+  .ba-grid{grid-template-columns:repeat(2,1fr)}
+  .row-2{grid-template-columns:1fr 1fr}
+}
+@media (min-width:900px){
+  .cards-3{grid-template-columns:repeat(3,1fr)}
+  .detail-grid{grid-template-columns:1.5fr .8fr;gap:44px}
+  .article p{font-size:17px}
+}
+
+/* ---------- ديمو: صور قبل/بعد فاضية + تنبيه ---------- */
+.ba-empty{background:var(--surface-2)}
+.ba-half.ba-ph, .ba-empty .ba-half{
+  display:grid;place-items:center;min-height:150px;border:1px dashed var(--line);
+  background:repeating-linear-gradient(45deg,rgba(0,0,0,.02) 0 10px,transparent 10px 20px);
+}
+.ba-ph{position:static!important;background:none!important;color:var(--muted)!important;font-size:13px!important}
+.demo-toast{
+  position:fixed;inset-inline:16px;bottom:96px;z-index:120;margin:0 auto;max-width:420px;
+  background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px;font-size:13.5px;line-height:1.6;
+  opacity:0;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease;pointer-events:none;
+}
+.demo-toast.is-on{opacity:1;transform:none}
+@media (min-width:900px){.demo-toast{bottom:28px}}
