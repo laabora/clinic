@@ -255,7 +255,7 @@ function home(lang, depth) {
     </div>
     <div class="hero-visual">
       <div class="hero-frame"><img src="${h.img}clinic-hero.jpg" alt="${esc(L ? "غرفة علاج داخل العيادة" : "Treatment room at the clinic")}" width="1200" height="900" fetchpriority="high" /></div>
-      <div class="float-card float-rating"><div class="stars" aria-label="4.9">★★★★★</div><strong>4.9 ${L ? "من 5" : "of 5"}</strong><small>${L ? "تقييم 320 مريض" : "320 patient reviews"}</small></div>
+      <div class="float-card float-rating"><div class="stars" aria-label="4.9">★★★★★</div><strong>4.9 ${L ? "من 5" : "of 5"}</strong><small>${L ? "تقييم تجريبي (نموذج)" : "sample rating"}</small></div>
       <div class="float-card float-open"><span class="live-dot"></span><div><strong data-open-state>${L ? "مفتوح دلوقتي" : "Open now"}</strong><small data-open-note>${L ? "لحد 9 بالليل" : "until 9 pm"}</small></div></div>
     </div>
   </div>
