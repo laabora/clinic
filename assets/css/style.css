@@ -204,6 +204,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .stats span{font-size:12.5px;color:var(--muted)}
 
 /* ---------- أقسام عامة ---------- */
+section[id]{scroll-margin-top:86px}
 .section{padding:clamp(56px,9vw,104px) 0}
 .section-alt{background:var(--surface-2)}
 
