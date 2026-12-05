@@ -19,7 +19,10 @@ export const site = {
   hours: { open: "10:00", close: "21:00", closedDays: [5] }, // 5 = الجمعة
   slotMinutes: 30,
   // بيانات قاعدة البيانات (Supabase). سيبه فاضي = الموقع بيشتغل في وضع العرض
-  supabase: { url: "", anonKey: "" }
+  supabase: {
+    url: "https://dsxmqqfgtyqjvmlasqtw.supabase.co",
+    anonKey: "sb_publishable_9zRqrHy8KBoydA0CepM9VA_lXoYivTH"
+  }
 };
 
 export const ui = {
