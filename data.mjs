@@ -9,8 +9,8 @@ export const site = {
   whatsapp: "201000000000",
   phoneDisplay: "0100 000 0000",
   brand: {
-    ar: { name: "عيادة سما", tagline: "طب وتجميل الأسنان" },
-    en: { name: "Sama Dental", tagline: "Dental care & cosmetics" }
+    ar: { name: "عيادة سما", tagline: "لصحة أفضل.. لحياة أجمل" },
+    en: { name: "Sama Dental", tagline: "Better health, a better life" }
   },
   city: { ar: "كفر الشيخ", en: "Kafr El-Sheikh" },
   address: { ar: "شارع الجيش، أمام برج المحافظة، كفر الشيخ", en: "El-Geish St., in front of the governorate tower, Kafr El-Sheikh" },
