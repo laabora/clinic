@@ -90,20 +90,26 @@
 
   function loadTaken() {
     if (!window.ClinicStore) { renderSlots(); return; }
-    window.ClinicStore.list().then(function (rows) {
-      taken = {};
-      (rows || []).forEach(function (r) { if (r && r.date && r.time) taken[r.date + " " + r.time] = true; });
+    var from = iso(new Date());
+    var to = iso(new Date(Date.now() + (DAYS_AHEAD + 1) * 86400000));
+    window.ClinicStore.taken(from, to).then(function (map) {
+      taken = map || {};
       renderSlots();
     });
   }
 
   renderDays();
   loadTaken();
+  var LIVE = !!(window.ClinicStore && window.ClinicStore.live);
   if (DEMO && modeNote) {
     modeNote.hidden = false;
     modeNote.textContent = document.documentElement.lang === "en"
-      ? "Demo: your booking is saved in this browser only and is not sent to anyone."
-      : "نسخة تجريبية: الحجز بيتحفظ على المتصفح ده بس ومش بيتبعت لأي حد.";
+      ? (LIVE
+        ? "Demo template: your booking goes to a demo database that no real clinic reads, so nothing is actually reserved."
+        : "Demo: your booking is saved in this browser only and is not sent to anyone.")
+      : (LIVE
+        ? "نسخة تجريبية: الحجز بيتسجل في قاعدة بيانات تجريبية مش عيادة حقيقية، فمفيش ميعاد محجوز فعلاً."
+        : "نسخة تجريبية: الحجز بيتحفظ على المتصفح ده بس ومش بيتبعت لأي حد.");
   }
 
   form.addEventListener("submit", function (e) {
@@ -130,21 +136,43 @@
       return;
     }
 
-    var done = function () {
+    function showBox(html) {
       var box = document.createElement("div");
       box.className = "booking-done";
-      box.innerHTML = (L
+      box.innerHTML = html;
+      form.replaceWith(box);
+      box.scrollIntoView({ block: "center" });
+    }
+
+    var live = !!(window.ClinicStore && window.ClinicStore.live);
+    var done = function () {
+      if (live) {
+        showBox((L
+          ? "<strong>Request received.</strong> "
+          : "<strong>تم استلام طلب الحجز.</strong> ") + data.date + " — " + data.time +
+          (DEMO
+            ? (L ? " · Demo template: no real clinic sees this and no appointment is held." : " · نسخة تجريبية: مفيش عيادة حقيقية بتشوف الطلب ومفيش ميعاد محجوز فعلاً.")
+            : (L ? " · The clinic will call you to confirm." : " · العيادة هتكلمك لتأكيد الميعاد.")));
+        return;
+      }
+      showBox((L
         ? "<strong>Request saved (demo).</strong> "
         : "<strong>تم تسجيل الطلب (نسخة تجريبية).</strong> ") +
-        data.date + " — " + data.time + (DEMO ? (L ? " · nothing was sent anywhere." : " · مفيش حاجة اتبعتت لأي جهة.") : "");
-      form.replaceWith(box);
+        data.date + " — " + data.time + (L ? " · nothing was sent anywhere." : " · مفيش حاجة اتبعتت لأي جهة."));
       if (!DEMO) {
         var msg = (L ? "New appointment request: " : "طلب حجز جديد: ") + data.name + " · " + data.phone + " · " + data.date + " " + data.time;
         window.open("https://wa.me/" + cfg.whatsapp + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
       }
     };
 
-    if (window.ClinicStore) window.ClinicStore.add(data).then(done, done);
+    var fail = function (err) {
+      slotMsg.hidden = false;
+      slotMsg.textContent = (L ? "Could not send the request. Please try again or call the clinic." : "مش قادرين نسجل الطلب. جرّب تاني أو كلم العيادة.")
+        + (err && err.message ? " (" + err.message.slice(0, 80) + ")" : "");
+      slotMsg.scrollIntoView({ block: "center" });
+    };
+
+    if (window.ClinicStore) window.ClinicStore.add(data).then(done, fail);
     else done();
   });
 })();
