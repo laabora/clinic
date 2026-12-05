@@ -1,5 +1,6 @@
 /* إعدادات العيادة — مولّد من data.mjs */
 window.CLINIC = {
+  "demo": true,
   "whatsapp": "201000000000",
   "phone": "+201000000000",
   "name": "عيادة سما",
