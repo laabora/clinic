@@ -54,7 +54,39 @@
     });
   }
 
-  /* ---------- 3. خط تحت الهيدر عند النزول ---------- */
+  /* ---------- 3. حالة العيادة (مفتوح / مغلق) ---------- */
+  var openCard = document.querySelector(".float-open");
+  if (openCard) {
+    var OPEN_HOUR = 10;
+    var CLOSE_HOUR = 21;
+    var FRIDAY = 5;
+    var DAYS = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
+    var now = new Date();
+    var h = now.getHours() + now.getMinutes() / 60;
+    var isOpen = now.getDay() !== FRIDAY && h >= OPEN_HOUR && h < CLOSE_HOUR;
+
+    var strongEl = openCard.querySelector("strong");
+    var smallEl = openCard.querySelector("small");
+
+    if (isOpen) {
+      strongEl.textContent = "مفتوح دلوقتي";
+      smallEl.textContent = "لحد 9 بالليل";
+    } else {
+      var label = "";
+      for (var i = 0; i < 8; i++) {
+        var d = new Date(now.getTime() + i * 86400000);
+        if (d.getDay() === FRIDAY) continue;
+        if (i === 0 && h >= OPEN_HOUR) continue;
+        label = i === 0 ? "نفتح 10 الصبح" : i === 1 ? "نفتح بكرة 10 الصبح" : "نفتح " + DAYS[d.getDay()] + " 10 الصبح";
+        break;
+      }
+      openCard.classList.add("is-closed");
+      strongEl.textContent = "مغلق دلوقتي";
+      smallEl.textContent = label;
+    }
+  }
+
+  /* ---------- 4. خط تحت الهيدر عند النزول ---------- */
   var header = document.querySelector(".site-header");
   function onScroll() {
     if (!header) return;
@@ -63,7 +95,7 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  /* ---------- 4. نموذج الحجز → رسالة واتساب ---------- */
+  /* ---------- 5. نموذج الحجز → رسالة واتساب ---------- */
   var form = document.getElementById("bookingForm");
   if (form) {
     form.addEventListener("submit", function (e) {
@@ -88,7 +120,7 @@
     });
   }
 
-  /* ---------- 5. ظهور تدريجي للعناصر ---------- */
+  /* ---------- 6. ظهور تدريجي للعناصر ---------- */
   var items = document.querySelectorAll(".reveal");
   if ("IntersectionObserver" in window && items.length) {
     var io = new IntersectionObserver(
@@ -107,7 +139,7 @@
     items.forEach(function (el) { el.classList.add("is-in"); });
   }
 
-  /* ---------- 6. السنة في الفوتر ---------- */
+  /* ---------- 7. السنة في الفوتر ---------- */
   var year = document.getElementById("year");
   if (year) year.textContent = new Date().getFullYear();
 })();
