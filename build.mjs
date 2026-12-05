@@ -52,7 +52,7 @@ function hrefs(lang, depth) {
     admin: base + "admin.html",
     other: lang === "ar" ? base + "en/index.html" : base + "../index.html",
     enHome: base + "en/index.html",
-    css: base + "assets/css/style.css?v=3",
+    css: base + "assets/css/style.css?v=4",
     js: base + "assets/js/",
     img: base + "assets/img/"
   };
@@ -170,11 +170,11 @@ ${demoBar(lang)}
 ${header(t, h, lang, "")}
 ${body}
 ${footer(t, h, lang)}
-<script src="${h.js}site-config.js?v=3"></script>
-<script src="${h.js}store.js?v=3"></script>
-<script src="${h.js}main.js?v=3"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=3"></script>` : ""}
-${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=3"></script>` : ""}
+<script src="${h.js}site-config.js?v=4"></script>
+<script src="${h.js}store.js?v=4"></script>
+<script src="${h.js}main.js?v=4"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=4"></script>` : ""}
+${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=4"></script>` : ""}
 </body>
 </html>`;
 }
@@ -603,9 +603,9 @@ function adminPage() {
     body,
     bodyClass: "admin-body",
     extraHead: `<meta name="robots" content="noindex" />`
-  }).replace(`<script src="${h.js}main.js?v=3"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=3"></script>` : ""}`, `<script src="${h.js}main.js?v=3"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=3"></script>` : ""}\n<script src="${h.js}admin.js?v=3"></script>`);
+  }).replace(`<script src="${h.js}main.js?v=4"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=4"></script>` : ""}`, `<script src="${h.js}main.js?v=4"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=4"></script>` : ""}\n<script src="${h.js}admin.js?v=4"></script>`);
 }
 
 /* ---------- التشغيل ---------- */
