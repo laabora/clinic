@@ -22,7 +22,9 @@ function write(file, html) {
 }
 
 /* ---------- أيقونات ---------- */
+const LOGO_MARK = '<path d="M12 20.6S4.4 15.7 4.4 10.4A4.5 4.5 0 0 1 12 7.3a4.5 4.5 0 0 1 7.6 3.1c0 5.3-7.6 10.2-7.6 10.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.4v4.4M9.8 11.6h4.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>';
 const ICONS = {
+  logo: LOGO_MARK,
   tooth: '<path d="M12 3.2c-1.5 0-2.2.7-3.4.7-1.1 0-1.7-.6-3-.3C3.9 4.2 3 6.5 3 8.6c0 2.2.9 3.6 1.4 5.6.4 1.6.5 3.4.9 4.7.3 1 .8 1.9 1.6 1.9.9 0 1.2-1 1.5-2.3.3-1.3.5-2.9 1.4-2.9s1.1 1.6 1.4 2.9c.3 1.3.6 2.3 1.5 2.3.8 0 1.3-.9 1.6-1.9.4-1.3.5-3.1.9-4.7.5-2 1.4-3.4 1.4-5.6 0-2.1-.9-4.4-2.6-5-1.3-.3-1.9.3-3 .3-1.2 0-1.9-.7-3.4-.7Z"/>',
   implant: '<path d="M12 2v6m0 0-2.5 3M12 8l2.5 3M6 14h12M8 14v6a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-6"/>',
   braces: '<path d="M4 8h16M4 8v4m16-4v4M4 16h16M4 16v-4m16 4v-4M8 8v8m8-8v8"/>',
@@ -69,7 +71,7 @@ function header(t, h, lang, active) {
   return `<header class="site-header" id="top">
   <div class="wrap header-inner">
     <a class="brand" href="${h.home}">
-      <span class="brand-mark" aria-hidden="true">${ico("tooth")}</span>
+      <span class="brand-mark" aria-hidden="true">${ico("logo")}</span>
       <span class="brand-text"><strong>${esc(b.name)}</strong><small>${esc(b.tagline)}</small></span>
     </a>
     <nav class="nav" id="nav" aria-label="القائمة الرئيسية">
@@ -91,7 +93,7 @@ function footer(t, h, lang) {
   <div class="wrap footer-grid">
     <div>
       <a class="brand brand-light" href="${h.home}">
-        <span class="brand-mark" aria-hidden="true">${ico("tooth")}</span>
+        <span class="brand-mark" aria-hidden="true">${ico("logo")}</span>
         <span class="brand-text"><strong>${esc(b.name)}</strong><small>${esc(b.tagline)}</small></span>
       </a>
       <p class="footer-about">${L ? "عيادة أسنان متخصصة في التجميل والزراعة والتقويم، هدفها إن الزيارة تبقى سهلة ومريحة من أول تليفون لآخر متابعة." : "A dental clinic focused on cosmetic work, implants and orthodontics, built so a visit is easy from the first call to the last follow-up."}</p>
