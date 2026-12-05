@@ -640,6 +640,7 @@ write("admin.html", adminPage());
 /* site-config.js */
 write("assets/js/site-config.js", `/* إعدادات العيادة — مولّد من data.mjs */
 window.CLINIC = ${JSON.stringify({
+  demo: !!site.demo,
   whatsapp: site.whatsapp,
   phone: site.phone,
   name: site.brand.ar.name,
