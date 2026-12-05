@@ -82,7 +82,9 @@
       ];
       if (day) lines.push("اليوم المفضل: " + day);
 
-      window.open(waLink(lines.join("\n")), "_blank", "noopener");
+      var url = waLink(lines.join("\n"));
+      var win = window.open(url, "_blank", "noopener");
+      if (!win) window.location.href = url;
     });
   }
 
