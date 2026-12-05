@@ -1,0 +1,26 @@
+{
+  "name": "صيدلية النور — دواك واستشارتك في مكان واحد",
+  "short_name": "صيدلية النور",
+  "description": "صيدلية النور — صرف الروشتات، استشارة دوائية مجانية، متابعة أدوية الضغط والسكر، وتوصيل الطلب للبيت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F9FD",
+  "theme_color": "#0E4C92",
+  "icons": [
+    {
+      "src": "assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/img/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
