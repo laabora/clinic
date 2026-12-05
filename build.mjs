@@ -52,7 +52,7 @@ function hrefs(lang, depth) {
     admin: base + "admin.html",
     other: lang === "ar" ? base + "en/index.html" : base + "../index.html",
     enHome: base + "en/index.html",
-    css: base + "assets/css/style.css?v=5",
+    css: base + "assets/css/style.css?v=6",
     js: base + "assets/js/",
     img: base + "assets/img/"
   };
@@ -170,12 +170,12 @@ ${demoBar(lang)}
 ${header(t, h, lang, "")}
 ${body}
 ${footer(t, h, lang)}
-<script src="${h.js}site-config.js?v=5"></script>
-<script src="${h.js}store.js?v=5"></script>
-<script src="${h.js}main.js?v=5"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=5"></script>` : ""}
-${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=5"></script>` : ""}
-${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=5"></script>` : ""}
+<script src="${h.js}site-config.js?v=6"></script>
+<script src="${h.js}store.js?v=6"></script>
+<script src="${h.js}main.js?v=6"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=6"></script>` : ""}
+${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=6"></script>` : ""}
+${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=6"></script>` : ""}
 </body>
 </html>`;
 }
@@ -624,9 +624,9 @@ function adminPage() {
     body,
     bodyClass: "admin-body",
     extraHead: `<meta name="robots" content="noindex" />`
-  }).replace(`<script src="${h.js}main.js?v=5"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=5"></script>` : ""}`, `<script src="${h.js}main.js?v=5"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=5"></script>` : ""}\n<script src="${h.js}admin.js?v=5"></script>`);
+  }).replace(`<script src="${h.js}main.js?v=6"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=6"></script>` : ""}`, `<script src="${h.js}main.js?v=6"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=6"></script>` : ""}\n<script src="${h.js}admin.js?v=6"></script>`);
 }
 
 /* ---------- التشغيل ---------- */
