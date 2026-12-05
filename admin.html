@@ -81,6 +81,7 @@
       <button class="tab is-active" data-tab="bookings" role="tab">الحجوزات</button>
       <button class="tab" data-tab="services" role="tab">الخدمات</button>
       <button class="tab" data-tab="doctors" role="tab">الأطباء</button>
+      <button class="tab" data-tab="reviews" role="tab">التقييمات</button>
       <button class="tab" data-tab="hours" role="tab">المواعيد</button>
       <button class="tab" data-tab="data" role="tab">نسخ البيانات</button>
     </nav>
@@ -104,6 +105,12 @@
     <section class="tab-panel" data-panel="doctors">
       <div class="panel-head"><h2>الأطباء</h2><button class="btn btn-soft btn-sm" id="addDoctor">+ طبيب</button></div>
       <div id="doctorsList" class="edit-list"></div>
+    </section>
+
+    <section class="tab-panel" data-panel="reviews">
+      <div class="panel-head"><h2>تقييمات المرضى</h2><button class="btn btn-soft btn-sm" id="addReview">+ تقييم</button></div>
+      <p class="admin-note">اكتب التقييمات الحقيقية اللي المرضى قالوها (من جوجل أو من العيادة). اللي تكتبه هنا بيظهر على الموقع مكان الآراء التجريبية.</p>
+      <div id="reviewsList" class="edit-list"></div>
     </section>
 
     <section class="tab-panel" data-panel="hours">
@@ -170,6 +177,7 @@
 <script src="assets/js/main.js?v=5"></script>
 <script src="assets/js/demo-guard.js?v=5"></script>
 <script src="assets/js/admin.js?v=5"></script>
+
 
 </body>
 </html>
