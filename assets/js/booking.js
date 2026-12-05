@@ -100,6 +100,17 @@
 
   renderDays();
   loadTaken();
+  // ساعات العمل المعدّلة من لوحة الإدارة (لو فيه قاعدة بيانات)
+  if (window.ClinicStore && window.ClinicStore.live) {
+    window.ClinicStore.settings().then(function (sc) {
+      if (sc && sc.hours && sc.hours.open && sc.hours.close) {
+        H = sc.hours;
+        if (sc.slotMinutes) STEP = +sc.slotMinutes;
+        renderDays();
+        loadTaken();
+      }
+    }, function () {});
+  }
   var LIVE = !!(window.ClinicStore && window.ClinicStore.live);
   if (DEMO && modeNote) {
     modeNote.hidden = false;
