@@ -13,7 +13,7 @@ window.CLINIC = {
   },
   "slotMinutes": 30,
   "supabase": {
-    "url": "",
-    "anonKey": ""
+    "url": "https://dsxmqqfgtyqjvmlasqtw.supabase.co",
+    "anonKey": "sb_publishable_9zRqrHy8KBoydA0CepM9VA_lXoYivTH"
   }
 };
