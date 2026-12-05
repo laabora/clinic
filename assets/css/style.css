@@ -622,3 +622,15 @@ a.service{display:block;color:inherit}
 }
 .demo-toast.is-on{opacity:1;transform:none}
 @media (min-width:900px){.demo-toast{bottom:28px}}
+
+/* ---------- تسجيل دخول لوحة الإدارة ---------- */
+.admin-login{max-width:430px;margin:36px auto 60px;background:#fff;border:1px solid #e1e9f4;border-radius:18px;padding:26px;box-shadow:0 12px 34px rgba(14,76,146,.07)}
+.admin-login h2{font-size:1.25rem;margin:0 0 8px}
+.admin-login .sub{color:#5b6b80;font-size:.92rem;margin:0 0 18px;line-height:1.75}
+.login-form{display:grid;gap:12px}
+.login-form label{display:grid;gap:6px;font-size:.9rem;color:#31465f}
+.login-form input{width:100%;padding:11px 13px;border:1px solid #d7e0ec;border-radius:12px;font:inherit;background:#f8fbff;color:#12304f}
+.login-form input:focus{outline:2px solid rgba(23,179,163,.35);border-color:#17B3A3}
+.login-form .btn{justify-content:center}
+.login-err{color:#b4232a;font-size:.86rem;margin:0;line-height:1.6}
+.booking-row.is-done{opacity:.6}
