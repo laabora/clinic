@@ -52,7 +52,7 @@ function hrefs(lang, depth) {
     admin: base + "admin.html",
     other: lang === "ar" ? base + "en/index.html" : base + "../index.html",
     enHome: base + "en/index.html",
-    css: base + "assets/css/style.css?v=4",
+    css: base + "assets/css/style.css?v=5",
     js: base + "assets/js/",
     img: base + "assets/img/"
   };
@@ -134,7 +134,7 @@ function demoBar(lang) {
   return `<div class="demo-bar" role="note">
   <div class="wrap demo-inner">
     <strong>${L ? "نسخة تجريبية (قالب)" : "Demo template"}</strong>
-    <span>${L ? "ده قالب موقع للعرض بمحتوى وهمي — مش عيادة حقيقية. الأسماء والأرقام والتقييمات كلها نماذج، والحجز مش بيتبعت لحد." : "This is a demo template with sample content, not a real clinic. Names, numbers and ratings are placeholders, and bookings go nowhere."}</span>
+    <span>${L ? "ده قالب موقع للعرض بمحتوى وهمي — مش عيادة حقيقية. الأسماء والأرقام والتقييمات كلها نماذج، والحجز بيتسجل في قاعدة بيانات تجريبية مش عيادة حقيقية، فمفيش ميعاد محجوز فعلاً." : "This is a demo template with sample content, not a real clinic. Names, numbers and ratings are placeholders, and bookings go to a demo database that no real clinic reads."}</span>
   </div>
 </div>`;
 }
@@ -170,11 +170,11 @@ ${demoBar(lang)}
 ${header(t, h, lang, "")}
 ${body}
 ${footer(t, h, lang)}
-<script src="${h.js}site-config.js?v=4"></script>
-<script src="${h.js}store.js?v=4"></script>
-<script src="${h.js}main.js?v=4"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=4"></script>` : ""}
-${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=4"></script>` : ""}
+<script src="${h.js}site-config.js?v=5"></script>
+<script src="${h.js}store.js?v=5"></script>
+<script src="${h.js}main.js?v=5"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=5"></script>` : ""}
+${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=5"></script>` : ""}
 </body>
 </html>`;
 }
@@ -531,6 +531,17 @@ function adminPage() {
   const body = `
 <main class="admin">
   <div class="wrap">
+    <section class="admin-login" id="adminLogin" hidden>
+      <h2>تسجيل دخول العيادة</h2>
+      <p class="sub">اللوحة دي مربوطة بقاعدة بيانات العيادة، فمحتاجة حساب العيادة (إيميل وباسورد) عشان تشوف الحجوزات.</p>
+      <form id="loginForm" class="login-form" autocomplete="on">
+        <label><span>الإيميل</span><input type="email" id="loginEmail" autocomplete="username" required /></label>
+        <label><span>الباسورد</span><input type="password" id="loginPassword" autocomplete="current-password" required /></label>
+        <button class="btn" type="submit" id="loginBtn">دخول</button>
+        <p class="login-err" id="loginErr" hidden></p>
+      </form>
+    </section>
+    <div id="adminApp" hidden>
     <header class="admin-head">
       <div>
         <h1>لوحة إدارة العيادة</h1>
@@ -539,6 +550,7 @@ function adminPage() {
       <div class="admin-actions">
         <span class="mode-pill" id="modePill">وضع العرض</span>
         <a class="btn btn-ghost btn-sm" href="index.html">الموقع</a>
+        <button class="btn btn-ghost btn-sm" id="logoutBtn" hidden>خروج</button>
       </div>
     </header>
 
@@ -593,6 +605,7 @@ function adminPage() {
       </div>
       <pre class="json-view" id="dataView"></pre>
     </section>
+    </div>
   </div>
 </main>`;
   return page({
@@ -603,9 +616,9 @@ function adminPage() {
     body,
     bodyClass: "admin-body",
     extraHead: `<meta name="robots" content="noindex" />`
-  }).replace(`<script src="${h.js}main.js?v=4"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=4"></script>` : ""}`, `<script src="${h.js}main.js?v=4"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=4"></script>` : ""}\n<script src="${h.js}admin.js?v=4"></script>`);
+  }).replace(`<script src="${h.js}main.js?v=5"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=5"></script>` : ""}`, `<script src="${h.js}main.js?v=5"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=5"></script>` : ""}\n<script src="${h.js}admin.js?v=5"></script>`);
 }
 
 /* ---------- التشغيل ---------- */
