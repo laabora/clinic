@@ -174,6 +174,7 @@ ${footer(t, h, lang)}
 <script src="${h.js}store.js?v=5"></script>
 <script src="${h.js}main.js?v=5"></script>
 ${site.demo ? `<script src="${h.js}demo-guard.js?v=5"></script>` : ""}
+${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=5"></script>` : ""}
 ${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=5"></script>` : ""}
 </body>
 </html>`;
@@ -325,9 +326,9 @@ function home(lang, depth) {
     <header class="section-head">
       <p class="eyebrow"><span class="dot"></span> ${esc(t.nav.reviews)}</p>
       <h2>${L ? "كلامهم أحسن من كلامنا" : "In their words"}</h2>
-      <p class="sub sample-tag">${L ? "آراء تجريبية للعرض — تتغير لآراء المرضى الحقيقية" : "Sample reviews for the demo — replaced with real patient reviews"}</p>
+      <p class="sub sample-tag" id="reviewsNote">${L ? "آراء تجريبية للعرض — تتغير لآراء المرضى الحقيقية" : "Sample reviews for the demo — replaced with real patient reviews"}</p>
     </header>
-    <div class="reviews">${reviews.map((r) => `<figure class="review reveal">
+    <div class="reviews" data-reviews>${reviews.map((r) => `<figure class="review reveal">
         <div class="stars" aria-label="5">★★★★★</div>
         <blockquote>${esc(r[lang].text)}</blockquote>
         <figcaption><span class="avatar avatar-sm">${esc(r[lang].name[0])}</span> ${esc(r[lang].name)}</figcaption>
@@ -560,6 +561,7 @@ function adminPage() {
       <button class="tab is-active" data-tab="bookings" role="tab">الحجوزات</button>
       <button class="tab" data-tab="services" role="tab">الخدمات</button>
       <button class="tab" data-tab="doctors" role="tab">الأطباء</button>
+      <button class="tab" data-tab="reviews" role="tab">التقييمات</button>
       <button class="tab" data-tab="hours" role="tab">المواعيد</button>
       <button class="tab" data-tab="data" role="tab">نسخ البيانات</button>
     </nav>
@@ -583,6 +585,12 @@ function adminPage() {
     <section class="tab-panel" data-panel="doctors">
       <div class="panel-head"><h2>الأطباء</h2><button class="btn btn-soft btn-sm" id="addDoctor">+ طبيب</button></div>
       <div id="doctorsList" class="edit-list"></div>
+    </section>
+
+    <section class="tab-panel" data-panel="reviews">
+      <div class="panel-head"><h2>تقييمات المرضى</h2><button class="btn btn-soft btn-sm" id="addReview">+ تقييم</button></div>
+      <p class="admin-note">اكتب التقييمات الحقيقية اللي المرضى قالوها (من جوجل أو من العيادة). اللي تكتبه هنا بيظهر على الموقع مكان الآراء التجريبية.</p>
+      <div id="reviewsList" class="edit-list"></div>
     </section>
 
     <section class="tab-panel" data-panel="hours">
