@@ -560,6 +560,8 @@ a.service{display:block;color:inherit}
 .mode-pill{font-size:12px;font-weight:600;background:#FBF0D6;color:#8A6B22;border-radius:999px;padding:6px 12px}
 .mode-pill.is-live{background:#DFF3E6;color:#1B6B3A}
 .admin-note{font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0 20px}
+.admin-note.is-ok{background:#F1FAF3;border-color:#BFE3C8;color:#1B6B3A}
+.bk-auto{color:#1B6B3A}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px}
 .tab{
   font:inherit;font-size:14px;font-weight:600;padding:9px 16px;border-radius:999px;

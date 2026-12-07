@@ -58,6 +58,8 @@
   var filterEl = document.getElementById("bookingFilter");
   var rows = [];
   var renderReport = null;
+  // حالة التذكير التلقائي: متوصل ولا لأ + الحجوزات اللي اتبعتلها تذكير
+  var reminderState = { configured: false, hoursBefore: 24, sent: {} };
 
   function fmtDate(d) {
     if (!d) return "";
@@ -90,18 +92,20 @@
     }
 
     listEl.innerHTML = list.map(function (r) {
-      var reminder = "تذكير: ميعادك في " + (cfg.name || "العيادة") + " يوم " + fmtDate(r.date) + " الساعة " + r.time +
+      var reminderText = "تذكير: ميعادك في " + (cfg.name || "العيادة") + " يوم " + fmtDate(r.date) + " الساعة " + r.time +
         ". لو محتاج تغيّره كلمنا على الواتساب.";
-      var link = "https://wa.me/" + String(r.phone || "").replace(/[^0-9]/g, "") + "?text=" + encodeURIComponent(reminder);
+      var link = "https://wa.me/" + String(r.phone || "").replace(/[^0-9]/g, "") + "?text=" + encodeURIComponent(reminderText);
       var svc = SERVICE_NAMES[r.service] || r.service || "";
       var done = r.status === "done";
+      var sentAuto = !!reminderState.sent[r.id];
       return '<article class="booking-row' + (done ? " is-done" : "") + '">' +
         '<div class="bk-main"><strong>' + esc(r.name) + '</strong>' +
         '<span class="bk-meta" dir="ltr">' + esc(r.phone) + '</span>' +
         '<span class="bk-meta">' + fmtDate(r.date) + ' · ' + esc(r.time) + '</span>' +
-        '<span class="bk-service">' + esc(svc) + (r.notes ? ' · ' + esc(r.notes) : '') + (done ? ' · <b>تم</b>' : '') + '</span></div>' +
+        '<span class="bk-service">' + esc(svc) + (r.notes ? ' · ' + esc(r.notes) : '') + (done ? ' · <b>تم</b>' : '') +
+        (sentAuto ? ' · <b class="bk-auto">تذكير تلقائي اتبعت ✓</b>' : '') + '</span></div>' +
         '<div class="bk-actions">' +
-        '<a class="btn btn-wa btn-sm" href="' + link + '" target="_blank" rel="noopener">تذكير واتساب</a>' +
+        '<a class="btn btn-wa btn-sm" href="' + link + '" target="_blank" rel="noopener">' + (reminderState.configured ? "تذكير يدوي" : "تذكير واتساب") + '</a>' +
         '<button class="btn btn-ghost btn-sm" data-act="done" data-id="' + esc(r.id) + '">' + (done ? "إرجاع" : "تم") + '</button>' +
         '<button class="btn btn-ghost btn-sm" data-act="del" data-id="' + esc(r.id) + '">حذف</button>' +
         '</div></article>';
@@ -131,6 +135,49 @@
   if (filterEl) filterEl.addEventListener("change", renderBookings);
   var refresh = document.getElementById("refreshBookings");
   if (refresh) refresh.addEventListener("click", loadBookings);
+
+  /* ---------- التذكير التلقائي: بنقول الحقيقة بس ---------- */
+  function renderReminderNote() {
+    if (!listEl) return;
+    var el = document.getElementById("reminderNote");
+    if (!el) {
+      el = document.createElement("p");
+      el.id = "reminderNote";
+      el.className = "admin-note";
+      listEl.parentNode.insertBefore(el, listEl);
+    }
+    if (!store || !store.live) { el.hidden = true; return; }
+    el.hidden = false;
+    if (reminderState.configured) {
+      el.className = "admin-note is-ok";
+      el.textContent = "التذكير التلقائي شغال: بيتبعت واتساب للمريض من رقم العيادة قبل الميعاد بـ" +
+        reminderState.hoursBefore + " ساعة، من غير أي تدخل. زرار التذكير اليدوي لسه موجود لو حبيت تبعت برضه.";
+    } else {
+      el.className = "admin-note";
+      el.textContent = "التذكير التلقائي مش متوصل على الموقع ده، والتذكير دلوقتي يدوي: دوس زرار واتساب جنب كل حجز. " +
+        "خطوات توصيل رقم العيادة في README (قسم التذكير التلقائي).";
+    }
+  }
+
+  function loadReminder() {
+    if (!store || !store.live || !store.reminderStatus) { renderReminderNote(); return; }
+    store.reminderStatus().then(function (s) {
+      reminderState.configured = !!(s && s.enabled);
+      reminderState.hoursBefore = (s && s.hours_before) || 24;
+      if (!store.reminderLog) return [];
+      return store.reminderLog();
+    }).then(function (log) {
+      var sent = {};
+      (log || []).forEach(function (r) { if (r && r.status === "sent") sent[r.booking_id] = true; });
+      reminderState.sent = sent;
+    }, function () {
+      reminderState.configured = false;
+      reminderState.sent = {};
+    }).then(function () {
+      renderReminderNote();
+      renderBookings();
+    });
+  }
 
   /* ---------- الخدمات والأطباء ---------- */
   function renderList(container, items, kind) {
@@ -449,6 +496,7 @@
     initTabs();
     initReport();
     loadBookings();
+    loadReminder();
     loadContent().then(function () {
       initContent();
       initReviews();

@@ -192,7 +192,7 @@ ${header(t, h, lang, "")}
 ${body}
 ${footer(t, h, lang)}
 <script src="${h.js}site-config.js?v=8"></script>
-<script src="${h.js}store.js?v=8"></script>
+<script src="${h.js}store.js?v=9"></script>
 <script src="${h.js}main.js?v=8"></script>
 <script src="${h.js}pwa.js?v=8"></script>
 ${site.demo ? `<script src="${h.js}demo-guard.js?v=8"></script>` : ""}
@@ -661,7 +661,7 @@ function adminPage() {
     bodyClass: "admin-body",
     extraHead: `<meta name="robots" content="noindex" />`
   }).replace(`<script src="${h.js}pwa.js?v=8"></script>`, `<script src="${h.js}pwa.js?v=8"></script>
-<script src="${h.js}admin.js?v=8"></script>`);
+<script src="${h.js}admin.js?v=9"></script>`);
 }
 
 /* ---------- التشغيل ---------- */

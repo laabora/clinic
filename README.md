@@ -20,6 +20,9 @@
 | `assets/js/booking.js` | شاشة الحجز: الأيام والأوقات المتاحة والإرسال |
 | `assets/js/admin.js` | لوحة الإدارة: تسجيل الدخول، الحجوزات، الخدمات، الأطباء، المواعيد |
 | `supabase/schema.sql` | جداول قاعدة البيانات وصلاحياتها — بيتشغّل مرة واحدة |
+| `supabase/reminders.sql` | إعداد التذكير التلقائي: جدول الإعداد + سجل الإرسال + حالة عامة للموقع |
+| `supabase/reminders-cron.sql` | جدولة التذكير كل ١٠ دقايق جوه Supabase |
+| `supabase/functions/send-reminders/` | دالة الإرسال (WhatsApp Cloud API) + اختباراتها المحلية |
 | `assets/js/demo-guard.js` | بيقفل أزرار الواتساب في وضع العرض |
 
 ## 2. تعديل بيانات العيادة
@@ -84,7 +87,7 @@ supabase: {
 
 - **بعد ربط قاعدة البيانات:** بتطلب إيميل وباسورد حساب العيادة، وبعدها بتعرض الحجوزات الحقيقية.
 - **في وضع العرض (من غير قاعدة بيانات):** بتشتغل على المتصفح لوحدها للتجربة، من غير أي حساب.
-- فيها: الحجوزات (الجاية/كلها/اللي فاتت، "تم"، حذف)، تذكير واتساب بضغطة واحدة لكل مريض،
+- فيها: الحجوزات (الجاية/كلها/اللي فاتت، "تم"، حذف)، تذكير واتساب يدوي بضغطة واحدة لكل مريض،
   تعديل الخدمات والأطباء، تعديل مواعيد العمل ومدة الجلسة (والموقع بيقرأها فورًا)، وتصدير/استيراد JSON.
 
 ## 6. الخصوصية — اقرأ ده قبل التشغيل
@@ -115,3 +118,133 @@ admin.html , sitemap.xml , robots.txt
 
 ### لو عايز التقرير يتبعت لوحده على إيميل الدكتور كل شهر
 ده محتاج خدمة إيميل مجانية (زي Brevo) + إيميل الدكتور + تشغيل سكربت مجدول. مفيش حاجة من دي متظبطة في القالب، والقالب شغال من غيرها.
+
+---
+
+## 8. التذكير التلقائي للمواعيد (WhatsApp Cloud API)
+
+القالب فيه تذكير يدوي بزرار واتساب، وفيه كمان تذكير تلقائي جاهز: دالة على Supabase بتقرأ الحجوزات اللي ميعادها قرب وتبعت رسالة واتساب للمريض من رقم العيادة، من غير تدخل حد.
+
+### إزاي بيشتغل
+
+- كل ١٠ دقايق Supabase بيشغّل الدالة `send-reminders`.
+- الدالة بتقرأ الإعداد من جدول `reminder_config` (صف واحد بس).
+- بتجيب الحجوزات اللي حالتها `new` وميعادها جوه الـ `hours_before` ساعة الجاية (٢٤ ساعة افتراضيًا).
+- بتبعت تيمبليت معتمد من Meta لرقم المريض، وبتسجّل النتيجة في `reminder_log`.
+- كل حجز بياخد تذكير واحد بس. لو الإرسال فشل بتحاول تاني، لحد ٣ محاولات.
+
+### لو الإعداد مش مكتمل
+
+- مفيش أي رسالة بتتبعت.
+- لوحة الإدارة بتقول صريح: «التذكير التلقائي مش متوصل... التذكير دلوقتي يدوي»، وزرار واتساب اليدوي بيفضل زي ما هو.
+- صفحات الموقع اللي بيشوفها المريض مفيش عليها أي كلام إن التذكير تلقائي.
+
+### خطوات التوصيل (مرة واحدة لكل عيادة)
+
+#### ١) حساب WhatsApp Business على Meta
+
+1. من `developers.facebook.com` → Create App → نوع **Business**.
+2. من Products ضيف **WhatsApp** → Setup.
+3. اربط Business Portfolio (لو مفيش، Meta بتعمل واحد).
+4. ضيف رقم تليفون العيادة. الرقم لازم ميكونش مسجّل على واتساب عادي؛ لو هو رقم العيادة الحالي، انقله لواتساب بزنس، أو استخدم رقم جديد للعيادة.
+5. من صفحة API Setup هتجيب: **Phone number ID** و **WhatsApp Business Account ID**.
+
+#### ٢) توكن دائم
+
+التوكن المؤقت اللي في صفحة API Setup بيخلص بعد ٢٤ ساعة، ومينفعش لشغل تلقائي. محتاج System User token:
+
+1. من `business.facebook.com` → Business Settings → Users → **System users** → Add.
+2. الدور **Admin**، وبعدها Assign assets → WhatsApp Accounts → رقم العيادة.
+3. Generate new token → فعّل `whatsapp_business_messaging` → انسخ التوكن واحفظه (بيظهر مرة واحدة).
+
+#### ٣) تيمبليت معتمد
+
+واتساب مبيسمحش برسالة حرة بره نافذة ٢٤ ساعة من آخر رسالة من المريض، فالتذكير لازم يكون تيمبليت معتمد:
+
+1. WhatsApp Manager → **Message templates** → Create template.
+2. الفئة: **Utility** (أرخص من Marketing ومناسبة للتذكير).
+3. اللغة: Arabic (ar).
+4. نص الـ Body بالترتيب ده بالظبط:
+
+   ```
+   مرحبًا {{1}}، تذكير بميعادك في {{4}} يوم {{2}} الساعة {{3}}. لو محتاج تغيّر الميعاد كلمنا على نفس الرقم.
+   ```
+
+   - `{{1}}` اسم المريض، `{{2}}` التاريخ (يوم/شهر/سنة)، `{{3}}` الساعة، `{{4}}` اسم العيادة.
+5. الاسم الافتراضي في القالب `appointment_reminder`. لو سمّيته حاجة تانية، بدّل `template_name` في `reminder_config`.
+6. استنى الموافقة (من دقايق لساعات).
+
+#### ٤) قاعدة البيانات
+
+شغّل `supabase/reminders.sql` مرة واحدة في SQL Editor (بعد `schema.sql`).
+
+#### ٥) نشر الدالة
+
+```bash
+supabase functions deploy send-reminders --no-verify-jwt
+supabase secrets set CRON_SECRET=سر-طويل-عشوائي
+```
+
+- `--no-verify-jwt` مقصود: الدالة مش بتستخدم تسجيل دخول، بتتأمّن بالسر `CRON_SECRET`.
+- من غير Supabase CLI: Dashboard → Edge Functions → Deploy new function، وارفع مجلد `supabase/functions/send-reminders`، وبعدها من Edge Functions → Secrets ضيف `CRON_SECRET`.
+
+#### ٦) حط بياناتك في مكان واحد
+
+كل الإعداد في صف واحد جوه `reminder_config`. الجدول ده مقفول على المتصفح: لا الزوار ولا حساب الدكتور بيقروا التوكن منه، الدالة بس (بمفتاح الخدمة):
+
+```sql
+update public.reminder_config set
+  enabled            = true,
+  hours_before       = 24,
+  wa_phone_number_id = '...',
+  wa_token           = '...',
+  template_name      = 'appointment_reminder',
+  template_lang      = 'ar',
+  clinic_name        = 'عيادة سما',
+  clinic_tz          = 'Africa/Cairo',
+  country_code       = '20',
+  updated_at         = now()
+where id = 1;
+```
+
+- `hours_before`: قبل الميعاد بكام ساعة (من ١ لـ ١٦٨).
+- `country_code`: `20` لمصر (بيحوّل `01xxxxxxxxx` لـ `201xxxxxxxxx` تلقائي).
+- `enabled = false` بيقفل التذكير التلقائي ويرجّع الزرار اليدوي.
+
+#### ٧) الجدولة
+
+شغّل `supabase/reminders-cron.sql`، بس قبله فعّل الإضافتين `pg_cron` و `pg_net` من Database → Extensions، وبدّل `<PROJECT-REF>` و `<CRON_SECRET>` في الملف بنفس القيم.
+
+بديل: أي مجدول برّه Supabase (زي GitHub Actions أو cron على سيرفر) بينادي الدالة `POST` كل ١٠ دقايق ومعاه هيدر `x-cron-secret`.
+
+#### ٨) اختبار حقيقي
+
+الاختبار الوحيد اللي يثبت إن التذكير شغال هو رسالة توصل فعلًا:
+
+```bash
+curl -X POST "https://<ref>.supabase.co/functions/v1/send-reminders" \
+  -H "x-cron-secret: <السر>" \
+  -H "content-type: application/json" \
+  -d '{"test_phone": "+201000000000"}'
+```
+
+- `ok: true` ومعاه `test.message_id` معناه إن Meta قبلت الرسالة.
+- اتأكد إنها وصلت على الموبايل.
+- بعد كده اعمل حجز تجريبي قبل ميعاده بـ٢٤ ساعة (أو خلي `hours_before = 1` مؤقتًا) وشوف `reminder_log` والرسالة وصلت ولا لأ.
+- تشغيل تجريبي من غير إرسال: `-d '{"dry_run": true}'` بيقول مين مستحق من غير ما يبعت.
+
+### المتابعة
+
+- `reminder_log`: صف لكل حجز (`status` من sending/sent/failed، و`attempts` و`provider_message_id` و`error`).
+- الجدولة: `select jobid, jobname, schedule, active from cron.job;` و `select status, return_message, start_time from cron.job_run_details order by start_time desc limit 10;`
+
+### حدود وملاحظات
+
+- التكلفة على صاحب رقم الواتساب حسب أسعار Meta للمحادثات (Utility) وبلد المريض، ومحتاجة طريقة دفع مظبوطة في Meta.
+- التذكير بيتبعت مرة واحدة لكل حجز. لو الميعاد اتغيّر بعد ما التذكير اتبعت، مش هيتبعت تاني لنفس الحجز.
+- لو التوكن وقف أو الرقم اتقفل، الرسائل بتتسجل `failed` (وبتقف بعد ٣ محاولات)، واللوحة بترجع تقول إن التذكير التلقائي مش متوصل.
+- اختبارات المنطق محليًا من غير أي إرسال حقيقي (محتاجة Node 22+):
+
+  ```bash
+  node --experimental-strip-types supabase/functions/send-reminders/lib.test.mjs
+  ```

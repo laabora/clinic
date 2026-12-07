@@ -135,6 +135,24 @@
         .catch(function () { return {}; });
     },
 
+    /* ---- التذكير التلقائي: حالة عامة بس (متوصل ولا لأ) — مفيش أي أسرار ---- */
+    reminderStatus: function () {
+      if (!LIVE) return Promise.resolve(null);
+      return fetch(BASE + "/rest/v1/rpc/reminder_status", {
+        method: "POST",
+        headers: headers(),
+        body: "{}"
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    },
+    reminderLog: function () {
+      if (!LIVE) return Promise.resolve([]);
+      return withAuth(function (tok) {
+        return fetch(BASE + "/rest/v1/reminder_log?select=booking_id,status,updated_at", { headers: headers(tok) });
+      }).then(function (r) { return r.ok ? r.json() : []; })
+        .catch(function () { return []; });
+    },
+
     /* ---- حجز جديد (زائر) ---- */
     add: function (b) {
       if (!LIVE) {
