@@ -5,9 +5,9 @@
 
 export const site = {
   demo: true,
-  phone: "+201000000000",
-  whatsapp: "201000000000",
-  phoneDisplay: "0100 000 0000",
+  phone: "+201224499708",
+  whatsapp: "201224499708",
+  phoneDisplay: "0122 444 9708",
   brand: {
     ar: { name: "عيادة سما", tagline: "لصحة أفضل.. لحياة أجمل" },
     en: { name: "Sama Dental", tagline: "Better health, a better life" }
