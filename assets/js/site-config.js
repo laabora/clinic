@@ -1,8 +1,8 @@
 /* إعدادات العيادة — مولّد من data.mjs */
 window.CLINIC = {
   "demo": true,
-  "whatsapp": "201000000000",
-  "phone": "+201000000000",
+  "whatsapp": "201224499708",
+  "phone": "+201224499708",
   "name": "عيادة سما",
   "nameEn": "Sama Dental",
   "hours": {
