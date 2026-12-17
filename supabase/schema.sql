@@ -15,6 +15,9 @@ create table if not exists public.bookings (
   locale text default 'ar'
 );
 
+-- الطبيب اللي اتحجز معاه (اختياري). لو العمود مش موجود الحجز بيتسجل من غيره.
+alter table public.bookings add column if not exists doctor text;
+
 create index if not exists bookings_date_idx on public.bookings (appt_date, appt_time);
 
 alter table public.bookings enable row level security;

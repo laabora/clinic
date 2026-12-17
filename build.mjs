@@ -212,7 +212,7 @@ function bookingBlock(t, lang, preselect) {
   <div class="wrap">
     <header class="section-head">
       <p class="eyebrow"><span class="dot"></span> ${A("الحجز", "Booking")}</p>
-      <h2>${A("احجز موعدك في ٤ خطوات", "Book your visit in four steps")}</h2>
+      <h2>${A("احجز موعدك في ٥ خطوات", "Book your visit in five steps")}</h2>
       <p class="sub">${A("اختار الخدمة والطبيب، شوف المواعيد الفاضية فعلًا، وأكد حجزك في أقل من دقيقة.", "Pick a treatment and a doctor, see the times that are actually free, and confirm in under a minute.")}</p>
     </header>
     <div class="book-shell">
