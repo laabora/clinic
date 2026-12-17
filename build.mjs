@@ -70,7 +70,7 @@ function hrefs(lang, depth) {
     admin: base + "admin.html",
     other: lang === "ar" ? base + "en/index.html" : base + "../index.html",
     enHome: base + "en/index.html",
-    css: base + "assets/css/style.css?v=11",
+    css: base + "assets/css/style.css?v=12",
     js: base + "assets/js/",
     img: base + "assets/img/"
   };
@@ -191,13 +191,13 @@ ${demoBar(lang)}
 ${header(t, h, lang, "")}
 ${body}
 ${footer(t, h, lang)}
-<script src="${h.js}site-config.js?v=11"></script>
-<script src="${h.js}store.js?v=11"></script>
-<script src="${h.js}main.js?v=11"></script>
-<script src="${h.js}pwa.js?v=11"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=11"></script>` : ""}
-${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=11"></script>` : ""}
-${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=11"></script>` : ""}
+<script src="${h.js}site-config.js?v=12"></script>
+<script src="${h.js}store.js?v=12"></script>
+<script src="${h.js}main.js?v=12"></script>
+<script src="${h.js}pwa.js?v=12"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=12"></script>` : ""}
+${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=12"></script>` : ""}
+${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=12"></script>` : ""}
 </body>
 </html>`;
 }
@@ -742,8 +742,8 @@ function adminPage() {
     body,
     bodyClass: "admin-body",
     extraHead: `<meta name="robots" content="noindex" />`
-  }).replace(`<script src="${h.js}pwa.js?v=11"></script>`, `<script src="${h.js}pwa.js?v=11"></script>
-<script src="${h.js}admin.js?v=11"></script>`);
+  }).replace(`<script src="${h.js}pwa.js?v=12"></script>`, `<script src="${h.js}pwa.js?v=12"></script>
+<script src="${h.js}admin.js?v=12"></script>`);
 }
 
 /* ---------- التشغيل ---------- */
@@ -796,7 +796,7 @@ write("manifest.webmanifest", JSON.stringify({
 }, null, 2));
 
 write("sw.js", `/* service worker — قالب العيادة */
-const CACHE = "clinic-v11";
+const CACHE = "clinic-v12";
 const CORE = ["./", "index.html", "manifest.webmanifest", "assets/css/style.css", "assets/js/site-config.js", "assets/js/main.js", "assets/img/favicon.svg"];
 
 self.addEventListener("install", (e) => {

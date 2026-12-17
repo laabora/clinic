@@ -176,7 +176,10 @@
       return send(row).then(function (r) {
         // قاعدة بيانات قديمة من غير عمود doctor: بنبعت الحجز من غيره بدل ما الحجز يضيع
         if (!r.ok && r.status === 400 && row.doctor) {
+          // مش بنضيّع الطبيب: بنكتبه في أول خانة الملاحظات لحد ما العمود يتضاف
           NO_DOCTOR_COL = true;
+          var docTag = (row.locale === "en" ? "Doctor: " : "الطبيب: ") + row.doctor;
+          row.notes = row.notes ? docTag + " — " + row.notes : docTag;
           delete row.doctor;
           return send(row).then(function (r2) {
             if (!r2.ok) return r2.text().then(function (t) { throw new Error(t || ("HTTP " + r2.status)); });
