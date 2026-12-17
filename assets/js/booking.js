@@ -210,7 +210,9 @@
       var off = past || beyond || closed || free === 0;
       var cls = "cal-day" + (sameDay(date, new Date()) ? " is-today" : "") + (state.date === iso(date) ? " is-selected" : "") + (free === 0 && !past && !beyond && !closed ? " is-full" : "");
       var label = date.toLocaleDateString(L ? "en-GB" : "ar-EG", { weekday: "long", day: "numeric", month: "long" });
-      var title = closed ? T.closed : (free === 0 && !past && !beyond ? T.fullDay : (free > 0 ? (L ? free + " free" : free + " ميعاد فاضي") : ""));
+      var title = closed ? T.closed
+        : (sameDay(date, new Date()) && free === 0 ? (L ? "Day is over" : "اليوم خلص")
+        : (free === 0 && !past && !beyond ? T.fullDay : (free > 0 ? (L ? free + " free" : free + " ميعاد فاضي") : "")));
       html += '<button type="button" class="' + cls + '" data-date="' + iso(date) + '"' + (off ? " disabled" : "") +
         ' aria-label="' + esc(label + (title ? " — " + title : "")) + '" title="' + esc(title) + '">' + d + "</button>";
     }
