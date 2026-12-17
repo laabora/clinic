@@ -70,7 +70,7 @@ function hrefs(lang, depth) {
     admin: base + "admin.html",
     other: lang === "ar" ? base + "en/index.html" : base + "../index.html",
     enHome: base + "en/index.html",
-    css: base + "assets/css/style.css?v=8",
+    css: base + "assets/css/style.css?v=10",
     js: base + "assets/js/",
     img: base + "assets/img/"
   };
@@ -164,7 +164,7 @@ function page({ lang, t, h, title, desc, canonical, body, extraHead = "", bodyCl
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0F6E68" />
+<meta name="theme-color" content="#0C4A42" />
 <title>${site.demo ? (lang === "ar" ? "[نسخة تجريبية] " : "[Demo] ") : ""}${esc(title)}</title>
 <meta name="description" content="${esc((site.demo ? (lang === "ar" ? "نسخة تجريبية (قالب موقع) بمحتوى وهمي للعرض — " : "Demo template with sample content — ") : "") + desc)}" />
 ${site.demo ? '<meta name="robots" content="noindex" />' : ""}
@@ -182,7 +182,7 @@ ${site.demo ? '<meta name="robots" content="noindex" />' : ""}
 <meta name="apple-mobile-web-app-title" content="${esc(site.brand[lang].name)}" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Tajawal:wght@500;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="${h.css}" />
 ${extraHead}
 </head>
@@ -191,13 +191,13 @@ ${demoBar(lang)}
 ${header(t, h, lang, "")}
 ${body}
 ${footer(t, h, lang)}
-<script src="${h.js}site-config.js?v=8"></script>
-<script src="${h.js}store.js?v=9"></script>
-<script src="${h.js}main.js?v=8"></script>
-<script src="${h.js}pwa.js?v=8"></script>
-${site.demo ? `<script src="${h.js}demo-guard.js?v=8"></script>` : ""}
-${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=8"></script>` : ""}
-${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=8"></script>` : ""}
+<script src="${h.js}site-config.js?v=10"></script>
+<script src="${h.js}store.js?v=10"></script>
+<script src="${h.js}main.js?v=10"></script>
+<script src="${h.js}pwa.js?v=10"></script>
+${site.demo ? `<script src="${h.js}demo-guard.js?v=10"></script>` : ""}
+${body.includes("data-reviews") ? `<script src="${h.js}reviews.js?v=10"></script>` : ""}
+${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=10"></script>` : ""}
 </body>
 </html>`;
 }
@@ -205,47 +205,129 @@ ${body.includes("data-booking") ? `<script src="${h.js}booking.js?v=8"></script>
 /* ---------- مكوّنات ---------- */
 function bookingBlock(t, lang, preselect) {
   const L = lang === "ar";
+  const A = (ar, en) => (L ? ar : en);
+  const steps = [[1, A("الخدمة", "Treatment")], [2, A("الطبيب", "Doctor")], [3, A("الموعد", "Time")], [4, A("بياناتك", "Details")], [5, A("تأكيد", "Confirm")]];
+  const dow = L ? ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   return `<section class="section booking-section" id="book" data-booking data-preselect="${preselect || ""}">
-  <div class="wrap booking-grid">
-    <div class="booking-card">
-      <h2>${L ? "احجز موعدك في دقيقة" : "Book your visit in a minute"}</h2>
-      <p class="sub">${esc(t.slotsHint)}</p>
-      <form class="booking-form" id="bookingForm" novalidate>
-        <div class="slot-block">
-          <span class="field-label">${esc(t.pickDay)}</span>
-          <div class="day-strip" id="dayStrip" role="group"></div>
-          <span class="field-label">${esc(t.pickTime)}</span>
-          <div class="slot-grid" id="slotGrid" role="group"></div>
-          <p class="slot-msg" id="slotMsg" hidden></p>
+  <div class="wrap">
+    <header class="section-head">
+      <p class="eyebrow"><span class="dot"></span> ${A("الحجز", "Booking")}</p>
+      <h2>${A("احجز موعدك في ٤ خطوات", "Book your visit in four steps")}</h2>
+      <p class="sub">${A("اختار الخدمة والطبيب، شوف المواعيد الفاضية فعلًا، وأكد حجزك في أقل من دقيقة.", "Pick a treatment and a doctor, see the times that are actually free, and confirm in under a minute.")}</p>
+    </header>
+    <div class="book-shell">
+      <div class="book-card" id="bookCard">
+        <ol class="stepper" id="stepper">
+          ${steps.map(([n, label], i) => `<li class="${i === 0 ? "is-active" : ""}" data-step="${n}"><button type="button"${i > 0 ? " disabled" : ""}><span class="s-num">${n}</span><span class="s-label">${esc(label)}</span></button></li>`).join("\n          ")}
+        </ol>
+        <form class="booking-form" id="bkForm" novalidate>
+          <div class="step-pane is-active" data-pane="1">
+            <h3 class="step-title">${A("إيه اللي محتاجه؟", "What do you need?")}</h3>
+            <p class="step-hint">${A("اختار الخدمة اللي جاي عشانها.", "Pick the treatment you are coming for.")}</p>
+            <div class="pick-grid">
+              ${services.map((s) => `<label class="pick">
+                <input type="radio" name="service" value="${s.slug}"${s.slug === preselect ? " checked" : ""} />
+                <span class="p-ico">${ico(s.icon)}</span>
+                <span class="p-body"><strong>${esc(s[lang].title)}</strong><small>${esc(s[lang].short)}</small></span>
+                <span class="p-check" aria-hidden="true"></span>
+              </label>`).join("\n              ")}
+            </div>
+          </div>
+          <div class="step-pane" data-pane="2">
+            <h3 class="step-title">${A("تحب تحجز مع مين؟", "Who would you like to see?")}</h3>
+            <p class="step-hint">${A("اختار طبيب معين، أو سيبها للعيادة تختار المتاح.", "Choose a doctor, or leave it to the clinic.")}</p>
+            <div class="pick-grid">
+              <label class="pick">
+                <input type="radio" name="doctor" value="any" checked />
+                <span class="p-ico">${ico("heart")}</span>
+                <span class="p-body"><strong>${A("أي طبيب متاح", "Any available doctor")}</strong><small>${A("أول ميعاد فاضي، أسرع اختيار.", "The first free slot, fastest option.")}</small></span>
+                <span class="p-check" aria-hidden="true"></span>
+              </label>
+              ${doctors.map((d, i) => `<label class="pick">
+                <input type="radio" name="doctor" value="doc-${i + 1}" />
+                <span class="p-ico">${ico("user")}</span>
+                <span class="p-body"><strong>${esc(d[lang].name)}</strong><small>${esc(d[lang].role)}</small></span>
+                <span class="p-check" aria-hidden="true"></span>
+              </label>`).join("\n              ")}
+            </div>
+          </div>
+          <div class="step-pane" data-pane="3">
+            <h3 class="step-title">${A("اختار اليوم والساعة", "Pick a day and a time")}</h3>
+            <p class="step-hint">${A("المواعيد الفاضية بس اللي بتظهر. المواعيد المحجوزة بتتشطب.", "Only the times that are actually free are shown. Booked times are crossed out.")}</p>
+            <div class="cal">
+              <div class="cal-box">
+                <div class="cal-head">
+                  <strong id="calMonth"></strong>
+                  <div class="cal-nav">
+                    <button type="button" id="calPrev" aria-label="${A("الشهر اللي فات", "Previous month")}">›</button>
+                    <button type="button" id="calNext" aria-label="${A("الشهر الجاي", "Next month")}">‹</button>
+                  </div>
+                </div>
+                <div class="cal-dow">${dow.map((d) => `<span>${esc(d)}</span>`).join("")}</div>
+                <div class="cal-days" id="calDays"></div>
+              </div>
+              <div class="slots-box" id="slotsBox"></div>
+            </div>
+            <p class="slot-msg" id="slotMsg" hidden></p>
+          </div>
+          <div class="step-pane" data-pane="4">
+            <h3 class="step-title">${A("بياناتك", "Your details")}</h3>
+            <p class="step-hint">${A("عشان العيادة تأكد الميعاد معاك.", "So the clinic can confirm the appointment with you.")}</p>
+            <div class="form-grid">
+              <label class="field full" id="fName"><span>${A("الاسم بالكامل", "Full name")}</span>
+                <input type="text" id="bkName" name="name" autocomplete="name" placeholder="${A("اسمك", "Your name")}" />
+                <span class="err"></span>
+              </label>
+              <label class="field full" id="fPhone"><span>${A("رقم الموبايل", "Mobile number")}</span>
+                <input type="tel" id="bkPhone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" />
+                <span class="err"></span>
+              </label>
+              <label class="field full"><span>${A("ملاحظات (اختياري)", "Notes (optional)")}</span>
+                <input type="text" id="bkNotes" name="notes" placeholder="${A("أي حاجة تحب تقولها للعيادة؟", "Anything we should know?")}" />
+              </label>
+            </div>
+            <p class="consent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.2 3 7.4 7 9 4-1.6 7-4.8 7-9V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span>${A("اسمك ورقمك بيستخدموا لتأكيد الميعاد ده بس، ومش بيتشاركوا مع أي جهة تانية.", "Your name and number are used to confirm this appointment only, and are not shared with anyone else.")}</span></p>
+          </div>
+          <div class="step-pane" data-pane="5">
+            <h3 class="step-title">${A("راجع حجزك", "Review your booking")}</h3>
+            <p class="step-hint">${A("اتأكد من التفاصيل وبعدين أكد.", "Check the details, then confirm.")}</p>
+            <div class="summary-list" id="reviewList"></div>
+          </div>
+          <div class="book-nav">
+            <button type="button" class="btn btn-ghost" id="bkBack" hidden>${A("السابق", "Back")}</button>
+            <span class="spacer"></span>
+            <button type="button" class="btn btn-brand" id="bkNext">${A("التالي", "Next")}</button>
+          </div>
+          <p class="book-note" id="modeNote" hidden></p>
+        </form>
+      </div>
+      <aside class="book-aside">
+        <div class="aside-card">
+          <h3>${A("ملخص حجزك", "Your booking")}</h3>
+          <div class="pick-sum">
+            <div><span>${A("الخدمة", "Treatment")}</span><strong id="sumService">—</strong></div>
+            <div><span>${A("الطبيب", "Doctor")}</span><strong id="sumDoctor">—</strong></div>
+            <div><span>${A("اليوم", "Day")}</span><strong id="sumDate">—</strong></div>
+            <div><span>${A("الساعة", "Time")}</span><strong id="sumTime">—</strong></div>
+          </div>
         </div>
-        <div class="row-2">
-          <label><span>${esc(t.name)}</span><input type="text" name="name" autocomplete="name" required /></label>
-          <label><span>${esc(t.phoneLabel)}</span><input type="tel" name="phone" inputmode="tel" placeholder="01xxxxxxxxx" autocomplete="tel" required /></label>
+        <div class="aside-info">
+          <h3>${esc(t.hours)}</h3>
+          <ul class="hours">
+            <li><span>${A("السبت – الخميس", "Sat – Thu")}</span><strong>${A("10 ص – 9 م", "10 am – 9 pm")}</strong></li>
+            <li><span>${A("الجمعة", "Friday")}</span><strong class="closed">${A("مغلق", "Closed")}</strong></li>
+          </ul>
+          <hr />
+          <h3>${esc(t.address)}</h3>
+          <p class="addr">${esc(site.address[lang])}</p>
+          <a class="btn btn-ghost btn-block" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(site.mapQuery)}" target="_blank" rel="noopener">${ico("pin")}${esc(t.map)}</a>
+          <hr />
+          <p class="contact-line"><a class="js-tel" href="tel:${site.phone}" dir="ltr">${esc(site.phoneDisplay)}</a></p>
+          <p class="contact-line"><a class="js-wa" href="${waHref(L ? "السلام عليكم" : "Hello")}" target="_blank" rel="noopener">${esc(t.whatsappLine)}</a></p>
         </div>
-        <label><span>${esc(t.service)}</span>
-          <select name="service">${services.map((s) => `<option value="${s.slug}"${s.slug === preselect ? " selected" : ""}>${esc(s[lang].title)}</option>`).join("")}</select>
-        </label>
-        <label><span>${esc(t.notes)}</span><input type="text" name="notes" /></label>
-        <button class="btn btn-wa btn-block" type="submit">${waIco()}${esc(t.confirm)}</button>
-        <p class="form-note">${esc(t.bookingNote)}</p>
-        <p class="form-note mode-note" id="modeNote" hidden></p>
-      </form>
+      </aside>
     </div>
-    <aside class="info-card">
-      <h3>${esc(t.hours)}</h3>
-      <ul class="hours">
-        <li><span>${L ? "السبت – الخميس" : "Sat – Thu"}</span><strong>${L ? "10 ص – 9 م" : "10 am – 9 pm"}</strong></li>
-        <li><span>${L ? "الجمعة" : "Friday"}</span><strong class="closed">${L ? "مغلق" : "Closed"}</strong></li>
-      </ul>
-      <hr />
-      <h3>${esc(t.address)}</h3>
-      <p class="addr">${esc(site.address[lang])}</p>
-      <a class="btn btn-ghost btn-block" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(site.mapQuery)}" target="_blank" rel="noopener">${ico("pin")}${esc(t.map)}</a>
-      <hr />
-      <h3>${esc(t.contact)}</h3>
-      <p class="contact-line"><a class="js-tel" href="tel:${site.phone}" dir="ltr">${esc(site.phoneDisplay)}</a></p>
-      <p class="contact-line"><a class="js-wa" href="${waHref(L ? "السلام عليكم" : "Hello")}" target="_blank" rel="noopener">${esc(t.whatsappLine)}</a></p>
-    </aside>
   </div>
 </section>`;
 }
@@ -273,7 +355,7 @@ function home(lang, depth) {
       <h1>${esc(H.h1a)}<br /><span class="hl">${esc(H.h1b)}</span></h1>
       <p class="lead">${esc(H.lead)}</p>
       <div class="hero-cta">
-        <a class="btn btn-wa js-wa" data-msg="${L ? "السلام عليكم، عايز أحجز موعد" : "Hello, I would like to book an appointment"}" href="${waHref(L ? "السلام عليكم، عايز أحجز موعد" : "Hello, I would like to book an appointment")}" target="_blank" rel="noopener">${waIco()}${esc(t.bookWa)}</a>
+        <a class="btn btn-brand" href="#book">${L ? "احجز موعدك دلوقتي" : "Book your visit"}</a>
         <a class="btn btn-ghost js-tel" href="tel:${site.phone}">${ico("phone")}${esc(t.call)}</a>
       </div>
       <ul class="hero-points">${H.points.map((p) => `<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 4 4L19 7" /></svg>${esc(p)}</li>`).join("")}</ul>
@@ -284,7 +366,7 @@ function home(lang, depth) {
       <div class="float-card float-open"><span class="live-dot"></span><div><strong data-open-state>${L ? "مفتوح دلوقتي" : "Open now"}</strong><small data-open-note>${L ? "لحد 9 بالليل" : "until 9 pm"}</small></div></div>
     </div>
   </div>
-  <div class="wrap"><p class="sample-tag">${L ? "أرقام تجريبية للعرض" : "Sample figures for the demo"}</p><ul class="stats">${H.stats.map(([n, l]) => `<li><strong>${esc(n)}</strong><span>${esc(l)}</span></li>`).join("")}</ul></div>
+  <div class="wrap stats-wrap"><ul class="stats">${H.stats.map(([n, l]) => `<li><strong>${esc(n)}</strong><span>${esc(l)}</span></li>`).join("")}</ul>${L ? '<p class="sample-tag">أرقام تجريبية للعرض</p>' : '<p class="sample-tag">Sample figures for the demo</p>'}</div>
 </section>
 
 <section class="section" id="services">
@@ -321,7 +403,7 @@ function home(lang, depth) {
         <h3>${esc(d[lang].name)}</h3>
         <p class="role">${esc(d[lang].role)}</p>
         <p class="bio">${esc(d[lang].bio)}</p>
-        <a class="btn btn-soft js-wa" data-msg="${esc(L ? "السلام عليكم، عايز أحجز مع " + d[lang].name : "Hello, I would like to book with " + d[lang].name)}" href="${waHref((L ? "السلام عليكم، عايز أحجز مع " : "Hello, I would like to book with ") + d[lang].name)}" target="_blank" rel="noopener">${esc(t.bookDoctor(d[lang].name.split(" ").slice(0, 3).join(" ")))}</a>
+        <a class="btn btn-soft" href="#book" data-book-doctor="doc-${doctors.indexOf(d) + 1}">${esc(t.bookDoctor(d[lang].name.split(" ").slice(0, 3).join(" ")))}</a>
       </article>`).join("\n      ")}</div>
   </div>
 </section>
@@ -660,8 +742,8 @@ function adminPage() {
     body,
     bodyClass: "admin-body",
     extraHead: `<meta name="robots" content="noindex" />`
-  }).replace(`<script src="${h.js}pwa.js?v=8"></script>`, `<script src="${h.js}pwa.js?v=8"></script>
-<script src="${h.js}admin.js?v=9"></script>`);
+  }).replace(`<script src="${h.js}pwa.js?v=10"></script>`, `<script src="${h.js}pwa.js?v=10"></script>
+<script src="${h.js}admin.js?v=10"></script>`);
 }
 
 /* ---------- التشغيل ---------- */
@@ -688,6 +770,7 @@ window.CLINIC = ${JSON.stringify({
   phone: site.phone,
   name: site.brand.ar.name,
   nameEn: site.brand.en.name,
+  address: site.address.ar,
   hours: site.hours,
   slotMinutes: site.slotMinutes,
   supabase: site.supabase
@@ -704,8 +787,8 @@ write("manifest.webmanifest", JSON.stringify({
   start_url: "./",
   scope: "./",
   display: "standalone",
-  background_color: "#F5F9FD",
-  theme_color: "#0E4C92",
+  background_color: "#FBFAF6",
+  theme_color: "#0C4A42",
   icons: [
     { src: "assets/img/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
     { src: "assets/img/favicon.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
@@ -713,7 +796,7 @@ write("manifest.webmanifest", JSON.stringify({
 }, null, 2));
 
 write("sw.js", `/* service worker — قالب العيادة */
-const CACHE = "clinic-v8";
+const CACHE = "clinic-v10";
 const CORE = ["./", "index.html", "manifest.webmanifest", "assets/css/style.css", "assets/js/site-config.js", "assets/js/main.js", "assets/img/favicon.svg"];
 
 self.addEventListener("install", (e) => {

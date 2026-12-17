@@ -5,6 +5,7 @@
   "use strict";
 
   var cfg = window.CLINIC || {};
+  var EN = document.documentElement.lang === "en";
   var waNumber = (cfg.whatsapp || "").replace(/[^0-9]/g, "");
   var phone = (cfg.phone || "").replace(/[^0-9+]/g, "");
 
@@ -60,7 +61,7 @@
     var OPEN_HOUR = 10;
     var CLOSE_HOUR = 21;
     var FRIDAY = 5;
-    var DAYS = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
+    var DAYS = EN ? ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] : ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
     var now = new Date();
     var h = now.getHours() + now.getMinutes() / 60;
     var isOpen = now.getDay() !== FRIDAY && h >= OPEN_HOUR && h < CLOSE_HOUR;
@@ -69,19 +70,21 @@
     var smallEl = openCard.querySelector("small");
 
     if (isOpen) {
-      strongEl.textContent = "مفتوح دلوقتي";
-      smallEl.textContent = "لحد 9 بالليل";
+      strongEl.textContent = EN ? "Open now" : "مفتوح دلوقتي";
+      smallEl.textContent = EN ? "until 9 pm" : "لحد 9 بالليل";
     } else {
       var label = "";
       for (var i = 0; i < 8; i++) {
         var d = new Date(now.getTime() + i * 86400000);
         if (d.getDay() === FRIDAY) continue;
         if (i === 0 && h >= OPEN_HOUR) continue;
-        label = i === 0 ? "نفتح 10 الصبح" : i === 1 ? "نفتح بكرة 10 الصبح" : "نفتح " + DAYS[d.getDay()] + " 10 الصبح";
+        label = EN
+          ? (i === 0 ? "We open at 10 am" : i === 1 ? "Open tomorrow at 10 am" : "Open " + DAYS[d.getDay()] + " at 10 am")
+          : (i === 0 ? "نفتح 10 الصبح" : i === 1 ? "نفتح بكرة 10 الصبح" : "نفتح " + DAYS[d.getDay()] + " 10 الصبح");
         break;
       }
       openCard.classList.add("is-closed");
-      strongEl.textContent = "مغلق دلوقتي";
+      strongEl.textContent = EN ? "Closed now" : "مغلق دلوقتي";
       smallEl.textContent = label;
     }
   }

@@ -1,14 +1,14 @@
 {
-  "name": "عيادة سما — لصحة أفضل.. لحياة أجمل",
-  "short_name": "عيادة سما",
+  "name": "عيادتك — لصحة أفضل.. لحياة أجمل",
+  "short_name": "عيادتك",
   "description": "لصحة أفضل.. لحياة أجمل",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#F5F9FD",
-  "theme_color": "#0E4C92",
+  "background_color": "#FBFAF6",
+  "theme_color": "#0C4A42",
   "icons": [
     {
       "src": "assets/img/favicon.svg",

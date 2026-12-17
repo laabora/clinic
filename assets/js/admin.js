@@ -102,7 +102,7 @@
         '<div class="bk-main"><strong>' + esc(r.name) + '</strong>' +
         '<span class="bk-meta" dir="ltr">' + esc(r.phone) + '</span>' +
         '<span class="bk-meta">' + fmtDate(r.date) + ' · ' + esc(r.time) + '</span>' +
-        '<span class="bk-service">' + esc(svc) + (r.notes ? ' · ' + esc(r.notes) : '') + (done ? ' · <b>تم</b>' : '') +
+        '<span class="bk-service">' + esc(svc) + (r.doctor ? ' · ' + esc(r.doctor) : '') + (r.notes ? ' · ' + esc(r.notes) : '') + (done ? ' · <b>تم</b>' : '') +
         (sentAuto ? ' · <b class="bk-auto">تذكير تلقائي اتبعت ✓</b>' : '') + '</span></div>' +
         '<div class="bk-actions">' +
         '<a class="btn btn-wa btn-sm" href="' + link + '" target="_blank" rel="noopener">' + (reminderState.configured ? "تذكير يدوي" : "تذكير واتساب") + '</a>' +

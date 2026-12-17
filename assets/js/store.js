@@ -11,6 +11,7 @@
   var BASE = LIVE ? SB.url.replace(/\/$/, "") : "";
   var KEY = "clinic_bookings_v1";
   var SESS = "clinic_session_v1";
+  var NO_DOCTOR_COL = false; // لو قاعدة البيانات القديمة مفيهاش عمود الطبيب
 
   /* ---------- تخزين محلي (وضع العرض) ---------- */
   function readLocal() {
@@ -24,7 +25,7 @@
   function rowToBooking(r) {
     return {
       id: r.id, name: r.name, phone: r.phone, service: r.service,
-      date: r.appt_date, time: r.appt_time, notes: r.notes,
+      doctor: r.doctor || "", date: r.appt_date, time: r.appt_time, notes: r.notes,
       status: r.status, createdAt: r.created_at
     };
   }
@@ -36,6 +37,7 @@
       appt_date: b.date,
       appt_time: b.time,
       notes: b.notes || null,
+      doctor: b.doctor || null,
       status: b.status || "new",
       locale: b.locale || (document.documentElement.lang === "en" ? "en" : "ar")
     };
@@ -162,11 +164,25 @@
         var list = readLocal(); list.push(b); writeLocal(list);
         return Promise.resolve(b);
       }
-      return fetch(BASE + "/rest/v1/bookings", {
-        method: "POST",
-        headers: headers(),
-        body: JSON.stringify(bookingToRow(b))
-      }).then(function (r) {
+      function send(row) {
+        return fetch(BASE + "/rest/v1/bookings", {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify(row)
+        });
+      }
+      var row = bookingToRow(b);
+      if (NO_DOCTOR_COL) delete row.doctor;
+      return send(row).then(function (r) {
+        // قاعدة بيانات قديمة من غير عمود doctor: بنبعت الحجز من غيره بدل ما الحجز يضيع
+        if (!r.ok && r.status === 400 && row.doctor) {
+          NO_DOCTOR_COL = true;
+          delete row.doctor;
+          return send(row).then(function (r2) {
+            if (!r2.ok) return r2.text().then(function (t) { throw new Error(t || ("HTTP " + r2.status)); });
+            return b;
+          });
+        }
         if (!r.ok) return r.text().then(function (t) { throw new Error(t || ("HTTP " + r.status)); });
         return b;
       });

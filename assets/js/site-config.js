@@ -3,8 +3,9 @@ window.CLINIC = {
   "demo": true,
   "whatsapp": "201224499708",
   "phone": "+201224499708",
-  "name": "عيادة سما",
-  "nameEn": "Sama Dental",
+  "name": "عيادتك",
+  "nameEn": "Your Clinic",
+  "address": "شارع الجيش، أمام برج المحافظة، كفر الشيخ",
   "hours": {
     "open": "10:00",
     "close": "21:00",
